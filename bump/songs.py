@@ -11,7 +11,8 @@ from .sequencer import TRACKS
 
 VERSION = 2
 SETTINGS = ["bpm", "bars", "swing", "note", "decay"]
-AUDIO = {"take_wav": "take.wav", "mix_wav": "mix.wav"}
+AUDIO = {"take_wav": "take.wav", "mix_wav": "mix.wav",
+         "song_mp3": "song.mp3", "voiced_wav": "voiced.wav"}
 
 # Section boxes from version 1 song files
 OLD_SECTIONS = ["Intro", "Verse 1", "Hook", "Verse 2",

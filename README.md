@@ -16,10 +16,17 @@ ElevenLabs cloud.
   length, a mixer, and presets (Dirty South, Trap,
   90s Boom Bap, Midwest Bounce, Miami Freestyle).
   The beat loops seamlessly and downloads as WAV.
-- **Lyrics** – song title, style tags, production
-  notes, and Intro / Verse / Hook / Bridge / Outro.
-  Builds a song blueprint you can download. Optional
-  Claude help writes original lyrics into a section.
+- **Lyrics** – three boxes: Song title, Style and
+  Lyrics. Paste the whole song into Lyrics. Optional
+  tags like [Verse 1] or [Hook] split it into parts,
+  and a line like (repeat x7) repeats a part. Claude
+  can write more lyrics into it.
+- **Create** – like Suno: turns your title, style and
+  lyrics into a full song with sung vocals (ElevenLabs
+  Music, paid plan). Can build the song around your
+  own beat. Then *Swap in my voice* splits out the AI
+  vocal, converts it to your cloned voice and mixes it
+  back in.
 - **Booth** – play the beat and record your take with
   the iPhone mic, with your lyric sheet on screen
   (pick a section and text size). Two modes:
@@ -38,7 +45,7 @@ ElevenLabs cloud.
     and save one.
   Then convert your take into that voice and mix it.
 - **Songs** – save everything (grid, settings, lyrics,
-  take, mix) as one `.bump7s.zip` file and open it
+  take, mix, created song) as one `.bump7s.zip` file and open it
   again later.
 
 ## Files
@@ -61,6 +68,10 @@ bump/voice.py           ElevenLabs calls
 bump/songs.py           save/open song files
 bump/ui_beat.py         Beat tab
 bump/ui_lyrics.py       Lyrics tab
+bump/lyrics_parse.py    splits lyrics into parts
+bump/ui_create.py       Create tab
+bump/song_plan.py       lyrics to song plan
+bump/music.py           ElevenLabs Music calls
 bump/ui_booth.py        Booth tab
 bump/lyric_sheet.py     lyrics shown in the Booth
 bump/ui_voice.py        Voice tab
@@ -78,8 +89,9 @@ bump/ui_songs.py        Songs tab
 
 The beat grid, lyrics, booth and song saving all work
 with no keys. Claude needs `ANTHROPIC_API_KEY`.
-Voice cloning, voice design and conversion need
-`ELEVENLABS_API_KEY` (cloning needs a paid plan).
+Creating songs, voice cloning, voice design and
+conversion need `ELEVENLABS_API_KEY` and a paid
+ElevenLabs plan.
 
 ## Notes
 

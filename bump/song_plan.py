@@ -1,0 +1,90 @@
+"""Turns title + style + lyrics into an ElevenLabs
+music composition plan."""
+import re
+
+from . import lyrics_parse
+
+MAX_CHUNKS = 30
+MAX_TOTAL_MS = 600000
+REPEAT = re.compile(
+    r"^\s*\(?\s*(repeat\s*)?x\s*(\d{1,2})\s*\)?\s*$",
+    re.IGNORECASE)
+
+
+def styles(style_text, bpm):
+    parts = re.split(r"[,.;\n]+", style_text or "")
+    out = [p.strip() for p in parts if p.strip()]
+    if bpm:
+        out.append(f"{int(bpm)} BPM")
+    return out[:50] or ["modern production", f"{bpm} BPM"]
+
+
+def _repeat(body):
+    """Pulls a '(repeat x7)' line out of a section."""
+    keep, times = [], 1
+    for line in body.splitlines():
+        m = REPEAT.match(line)
+        if m:
+            times = max(1, min(int(m.group(2)), 10))
+        else:
+            keep.append(line)
+    return "\n".join(keep).strip(), times
+
+
+def _split_long(name, body, max_lines=16):
+    lines = [x for x in body.splitlines() if x.strip()]
+    if len(lines) <= max_lines:
+        return [(name, "\n".join(lines))]
+    out = []
+    for i in range(0, len(lines), max_lines):
+        part = "\n".join(lines[i: i + max_lines])
+        label = name if i == 0 else f"{name} (cont.)"
+        out.append((label, part))
+    return out
+
+
+def _duration(body, bpm):
+    lines = [x for x in body.splitlines() if x.strip()]
+    bar = 4 * 60.0 / max(40, bpm or 90)
+    ms = int(max(1, len(lines)) * bar * 1000)
+    return max(6000, min(ms, 120000))
+
+
+def build(style_text, lyrics, bpm=90):
+    """Returns (plan dict, total seconds)."""
+    pos = styles(style_text, bpm)
+    sections = lyrics_parse.split(lyrics)
+    chunks = []
+    total = 0
+    for name, body in sections:
+        if name == "Lyrics":
+            name = "Verse"
+        body, times = _repeat(body)
+        for _ in range(times):
+            for label, part in _split_long(name, body):
+                ms = _duration(part, bpm)
+                if len(chunks) >= MAX_CHUNKS:
+                    break
+                if total + ms > MAX_TOTAL_MS:
+                    break
+                chunks.append({
+                    "text": f"[{label}]\n{part}",
+                    "duration_ms": ms,
+                    "positive_styles": pos if not chunks
+                    else pos[:8],
+                    "negative_styles": [],
+                    "context_adherence": "high",
+                })
+                total += ms
+    return {"chunks": chunks}, total / 1000.0
+
+
+def add_beat(plan, song_id, beat_ms, strength="medium"):
+    """Makes every part follow your uploaded beat."""
+    end = max(50, min(int(beat_ms), 30000))
+    ref = {"song_id": song_id,
+           "range": {"start_ms": 0, "end_ms": end}}
+    for c in plan["chunks"]:
+        c["conditioning_ref"] = ref
+        c["condition_strength"] = strength
+    return plan
