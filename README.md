@@ -13,14 +13,14 @@ ElevenLabs cloud.
 
 - **Song** – the main page, like Suno. Fill in:
   - *Song title*
-  - *Style*: genre, mood, instruments
-  - *Vocals*: how the singing should sound
+  - *Style*: genre, mood, instruments and how the
+    vocals should sound
   - *Lyrics*: the whole song in one box. Optional
     tags like [Verse 1] or [Hook] mark parts, and
     (repeat x7) under a part repeats it.
 
   Tap **Create song** and ElevenLabs Music sings your
-  lyrics in that vocal sound. Optional extras:
+  lyrics in that style. Optional extras:
   - *Build it around my beat* uses the beat you made.
   - *Sing it in my voice* takes the sung vocal out,
     turns it into your saved voice and mixes it back.
