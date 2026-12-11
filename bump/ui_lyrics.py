@@ -53,14 +53,11 @@ def render():
     st.subheader("Song")
     st.text_input("Song title", key="song_title")
     st.text_area(
-        "Style", key="style_text", height=100,
+        "Style (genre, sound and vocals)",
+        key="style_text", height=130,
         placeholder="e.g. slow Dirty South 808s, dark and "
-        "hypnotic, Celtic tin whistle")
-    st.text_area(
-        "Vocals: how should the singing sound?",
-        key="vocal_text", height=90,
-        placeholder="e.g. airy breathy female, soft "
-        "whisper on verses, chanted layered hook")
+        "hypnotic, airy breathy female vocals, chanted "
+        "hook")
     st.text_area(
         "Lyrics", key="lyrics", height=420,
         placeholder="Paste the whole song here.\n\n"
