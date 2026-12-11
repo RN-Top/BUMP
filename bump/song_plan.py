@@ -6,9 +6,14 @@ from . import lyrics_parse
 
 MAX_CHUNKS = 30
 MAX_TOTAL_MS = 600000
+MAX_IN_A_ROW = 2
 REPEAT = re.compile(
     r"^\s*\(?\s*(repeat\s*)?x\s*(\d{1,2})\s*\)?\s*$",
     re.IGNORECASE)
+
+# Parts the hook should not land right after
+NO_HOOK_AFTER = ("intro", "outro", "pre", "hook",
+                 "chorus", "refrain")
 
 
 def styles(style_text, bpm):
@@ -33,6 +38,67 @@ def _repeat(body):
     return "\n".join(keep).strip(), times
 
 
+def _is_slot(name):
+    low = name.lower()
+    return not any(low.startswith(w) for w in NO_HOOK_AFTER)
+
+
+def arrange(lyrics, exact=False):
+    """Returns the song order as (name, lyrics) pairs.
+
+    A part marked (repeat xN) comes back after each
+    verse and the bridge, like a real song, instead
+    of playing N times in a row. At most 2 in a row
+    at the end. exact=True keeps your order as typed.
+    """
+    parts = []
+    for name, body in lyrics_parse.split(lyrics):
+        if name == "Lyrics":
+            name = "Verse"
+        body, times = _repeat(body)
+        parts.append((name, body, times))
+
+    if exact:
+        out = []
+        for name, body, times in parts:
+            out += [(name, body)] * times
+        return out
+
+    rep = [p for p in parts if p[2] > 1]
+    if not rep:
+        return [(n, b) for n, b, _ in parts]
+    h_name, h_body, h_times = rep[0]
+    others = [p for p in parts if p is not rep[0]]
+    slots = [i for i, p in enumerate(others)
+             if _is_slot(p[0])]
+    last = slots[-1] if slots else len(others) - 1
+
+    out = []
+    left = h_times
+    for i, (name, body, times) in enumerate(others):
+        out += [(name, body)] * times
+        if i in slots and i != last and left > 1:
+            out.append((h_name, h_body))
+            left -= 1
+        if i == last:
+            out += _ending(h_name, h_body, left)
+            left = 0
+    if left:
+        out += _ending(h_name, h_body, left)
+    return out
+
+
+def _ending(name, body, left):
+    """Last hooks: at most 2 in a row."""
+    n = min(left, MAX_IN_A_ROW)
+    out = []
+    for i in range(n):
+        final = n > 1 and i == n - 1
+        out.append((f"Final {name}" if final else name,
+                    body))
+    return out
+
+
 def _split_long(name, body, max_lines=16):
     lines = [x for x in body.splitlines() if x.strip()]
     if len(lines) <= max_lines:
@@ -52,7 +118,8 @@ def _duration(body, bpm):
     return max(6000, min(ms, 120000))
 
 
-def build(style_text, lyrics, bpm=90, vocal_text=""):
+def build(style_text, lyrics, bpm=90, vocal_text="",
+          exact=False):
     """Returns (plan dict, total seconds).
 
     Vocal styles go first and into every part, so the
@@ -61,30 +128,34 @@ def build(style_text, lyrics, bpm=90, vocal_text=""):
     vox = styles(vocal_text, 0) if vocal_text.strip() else []
     pos = (vox + styles(style_text, bpm))[:50]
     rest = (vox + styles(style_text, bpm)[:6])[:50]
-    sections = lyrics_parse.split(lyrics)
     chunks = []
     total = 0
-    for name, body in sections:
-        if name == "Lyrics":
-            name = "Verse"
-        body, times = _repeat(body)
-        for _ in range(times):
-            for label, part in _split_long(name, body):
-                ms = _duration(part, bpm)
-                if len(chunks) >= MAX_CHUNKS:
-                    break
-                if total + ms > MAX_TOTAL_MS:
-                    break
-                chunks.append({
-                    "text": f"[{label}]\n{part}",
-                    "duration_ms": ms,
-                    "positive_styles": pos if not chunks
-                    else rest,
-                    "negative_styles": [],
-                    "context_adherence": "high",
-                })
-                total += ms
+    for name, body in arrange(lyrics, exact):
+        for label, part in _split_long(name, body):
+            ms = _duration(part, bpm)
+            if len(chunks) >= MAX_CHUNKS:
+                break
+            if total + ms > MAX_TOTAL_MS:
+                break
+            chunks.append({
+                "text": f"[{label}]\n{part}",
+                "duration_ms": ms,
+                "positive_styles": pos if not chunks
+                else rest,
+                "negative_styles": [],
+                "context_adherence": "high",
+            })
+            total += ms
     return {"chunks": chunks}, total / 1000.0
+
+
+def order(plan):
+    """Section names in play order, for a preview."""
+    out = []
+    for c in plan["chunks"]:
+        first = c["text"].split("\n", 1)[0]
+        out.append(first.strip("[]"))
+    return out
 
 
 def add_beat(plan, song_id, beat_ms, strength="medium"):
