@@ -21,11 +21,18 @@ ElevenLabs cloud.
   Builds a song blueprint you can download. Optional
   Claude help writes original lyrics into a section.
 - **Booth** – play the beat and record your take with
-  the iPhone mic. Wear headphones. Mix vocal and beat
-  with level and offset controls, then download.
+  the iPhone mic, with your lyric sheet on screen
+  (pick a section and text size). Two modes:
+  - *Headphones*: full beat, cleanest take.
+  - *Phone speaker*: no headphones needed, but the
+    beat leaks into the mic, so takes sound muddier.
+    You hear a quiet guide beat (no 808), and a
+    noise gate cuts bleed between your lines.
+  The mix always uses the full, clean beat. Adjust
+  levels and offset, then download.
 - **Voice** – two ways to get a voice:
-  - *Learn my voice*: record clean samples (headphones
-    required) and clone your voice.
+  - *Learn my voice*: record clean samples with
+    nothing playing out loud, and clone your voice.
   - *Describe a voice*: type what you want, like
     "ethereal female, soft Irish lilt", hear previews
     and save one.
@@ -55,6 +62,7 @@ bump/songs.py           save/open song files
 bump/ui_beat.py         Beat tab
 bump/ui_lyrics.py       Lyrics tab
 bump/ui_booth.py        Booth tab
+bump/lyric_sheet.py     lyrics shown in the Booth
 bump/ui_voice.py        Voice tab
 bump/ui_design.py       Describe a voice
 bump/ui_songs.py        Songs tab
@@ -78,7 +86,8 @@ Voice cloning, voice design and conversion need
 - Streamlit Cloud forgets files when it restarts, so
   save songs with the Songs tab and keep the file.
 - iPhone Safari may pause or quiet the beat while the
-  mic records. Use headphones, and fix timing with
-  the Offset slider in the Booth.
+  mic records. Fix timing with the Offset slider.
+- Without headphones, expect a muddier take.
+  Headphones give the cleanest sound.
 - Only clone a voice that is yours or that you have
   permission to use.

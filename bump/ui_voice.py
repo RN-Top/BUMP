@@ -31,13 +31,14 @@ def _voice_options():
 
 def _teach(key):
     st.markdown("**1. Teach it your voice**")
-    headphones = st.checkbox(
-        "I'm wearing headphones and nothing is playing "
-        "out loud", key="hp_ok")
-    if not headphones:
-        st.info("Put headphones on first. Any beat or "
-                "room sound in the samples gets baked "
-                "into your voice model.")
+    quiet = st.checkbox(
+        "Nothing is playing out loud (no beat, music "
+        "or TV)", key="hp_ok")
+    if not quiet:
+        st.info("Turn off any sound first. Beat or room "
+                "noise in the samples gets baked into your "
+                "voice model and makes it muddy. "
+                "Headphones help if you want a beat on.")
         return
     st.caption("Quiet room, phone about a hand's width "
                "from your mouth. Aim for 1 to 2 minutes "

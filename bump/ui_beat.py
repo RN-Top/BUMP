@@ -88,6 +88,15 @@ def render():
         st.session_state["note"],
         st.session_state["decay"],
     )
+    st.session_state["beat_args"] = (
+        pattern,
+        st.session_state["bpm"],
+        st.session_state["bars"],
+        st.session_state["swing"],
+        levels,
+        st.session_state["note"],
+        st.session_state["decay"],
+    )
     st.session_state["beat"] = beat
     st.session_state["beat_wav"] = wav
 
