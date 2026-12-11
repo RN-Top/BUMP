@@ -8,17 +8,19 @@ import json
 import zipfile
 
 from .sequencer import TRACKS
-from .ui_lyrics import SECTIONS
 
-VERSION = 1
+VERSION = 2
 SETTINGS = ["bpm", "bars", "swing", "note", "decay"]
 AUDIO = {"take_wav": "take.wav", "mix_wav": "mix.wav"}
 
+# Section boxes from version 1 song files
+OLD_SECTIONS = ["Intro", "Verse 1", "Hook", "Verse 2",
+                "Bridge", "Outro"]
+
 
 def state_keys():
-    keys = ["song_title", "style_tags", "style_notes"]
+    keys = ["song_title", "style_text", "lyrics"]
     keys += SETTINGS
-    keys += [f"sec_{s}" for s in SECTIONS]
     keys += [f"grid_{t}" for t in TRACKS]
     keys += [f"lvl_{t}" for t in TRACKS]
     return keys
@@ -39,6 +41,24 @@ def pack(state):
     return buf.getvalue()
 
 
+def _upgrade(data):
+    """Turns a version 1 file into one style box and
+    one lyrics box."""
+    if "lyrics" not in data:
+        parts = []
+        for name in OLD_SECTIONS:
+            text = (data.get(f"sec_{name}") or "").strip()
+            if text:
+                parts.append(f"[{name}]\n{text}")
+        data["lyrics"] = "\n\n".join(parts)
+    if "style_text" not in data:
+        tags = ", ".join(data.get("style_tags") or [])
+        notes = (data.get("style_notes") or "").strip()
+        data["style_text"] = ". ".join(
+            p for p in (tags, notes) if p)
+    return data
+
+
 def unpack(blob):
     """Returns (settings dict, audio dict)."""
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
@@ -46,6 +66,7 @@ def unpack(blob):
         names = set(z.namelist())
         audio = {k: z.read(fn) for k, fn in AUDIO.items()
                  if fn in names}
+    data = _upgrade(data)
     allowed = set(state_keys())
     settings = {k: v for k, v in data.items()
                 if k in allowed and v is not None}

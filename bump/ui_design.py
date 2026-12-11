@@ -1,7 +1,7 @@
 """Describe a voice in words and AI creates it."""
 import streamlit as st
 
-from . import voice
+from . import lyrics_parse, voice
 
 IDEAS = [
     "Ethereal female, airy and breathy, soft Irish lilt",
@@ -18,8 +18,8 @@ DEFAULT_TEXT = (
 
 
 def _sample_text():
-    hook = st.session_state.get("sec_Hook", "") or ""
-    text = hook.strip() or DEFAULT_TEXT
+    lyrics = st.session_state.get("lyrics", "") or ""
+    text = lyrics_parse.hook(lyrics) or DEFAULT_TEXT
     while len(text) < 100:
         text = text + " " + DEFAULT_TEXT
     return text[:1000]

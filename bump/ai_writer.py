@@ -14,19 +14,14 @@ SYSTEM = (
 )
 
 
-def blueprint(title, tags, notes, sections, bpm, bars):
+def blueprint(title, style, lyrics, bpm, bars):
     lines = [f"TITLE: {title or 'Untitled'}"]
     lines.append(f"TEMPO: {bpm} BPM, {bars}-bar loop")
-    if tags:
-        lines.append("STYLE: " + ", ".join(tags))
-    if notes.strip():
-        lines.append("PRODUCTION NOTES: " + notes.strip())
+    if style.strip():
+        lines.append("STYLE: " + style.strip())
     lines.append("")
-    for name, text in sections.items():
-        if text.strip():
-            lines.append(f"[{name}]")
-            lines.append(text.strip())
-            lines.append("")
+    if lyrics.strip():
+        lines.append(lyrics.strip())
     return "\n".join(lines).strip() + "\n"
 
 
