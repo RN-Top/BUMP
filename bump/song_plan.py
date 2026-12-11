@@ -60,7 +60,7 @@ def build(style_text, lyrics, bpm=90, vocal_text=""):
     """
     vox = styles(vocal_text, 0) if vocal_text.strip() else []
     pos = (vox + styles(style_text, bpm))[:50]
-    rest = pos
+    rest = (vox + styles(style_text, bpm)[:6])[:50]
     sections = lyrics_parse.split(lyrics)
     chunks = []
     total = 0
