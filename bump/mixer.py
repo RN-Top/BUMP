@@ -4,6 +4,30 @@ import numpy as np
 from .audio_io import SR, db_gain
 
 
+def gate(x, threshold_db=-30.0, sr=SR):
+    """Quiets the gaps between your lines, where only
+    beat bleed from the phone speaker is left."""
+    x = np.asarray(x, dtype=np.float64)
+    win = max(1, int(sr * 0.02))
+    n = len(x) // win
+    if n == 0:
+        return x
+    frames = x[: n * win].reshape(n, win)
+    rms = np.sqrt(np.mean(frames ** 2, axis=1) + 1e-12)
+    peak = float(np.max(rms))
+    level = 20 * np.log10(rms / peak)
+    gain = np.where(level > threshold_db, 1.0, 0.08)
+    # open fast, close slow, so words aren't clipped
+    smooth = np.copy(gain)
+    for i in range(1, n):
+        if smooth[i] < smooth[i - 1]:
+            smooth[i] = smooth[i - 1] * 0.85 + gain[i] * 0.15
+    curve = np.repeat(smooth, win)
+    out = x.copy()
+    out[: n * win] *= curve
+    return out
+
+
 def mix(beat, vocal, vocal_db=2.0, beat_db=-4.0,
         offset=0.0, sr=SR):
     """offset > 0 moves the vocal later, < 0 earlier.
