@@ -31,6 +31,24 @@ def _block(name, text, size):
     )
 
 
+def show(parts, prefix="sheet"):
+    """Big readable lyrics with section + size pickers."""
+    names = ["Whole song"] + [n for n, _ in parts]
+    a, b = st.columns(2)
+    pick = a.selectbox("Show", names, key=f"{prefix}_show")
+    size = b.selectbox("Text size", list(SIZES),
+                       index=2, key=f"{prefix}_size")
+    if pick != "Whole song":
+        parts = [p for p in parts if p[0] == pick]
+    rem = SIZES[size]
+    page = "".join(_block(n, t, rem) for n, t in parts)
+    st.markdown(page, unsafe_allow_html=True)
+
+
+def sections():
+    return _sections()
+
+
 def render():
     parts = _sections()
     with st.expander("Lyric sheet", expanded=True):
@@ -38,13 +56,4 @@ def render():
             st.caption("No lyrics yet. Write them in the "
                        "Song tab and they show up here.")
             return
-        names = ["Whole song"] + [n for n, _ in parts]
-        a, b = st.columns(2)
-        show = a.selectbox("Show", names, key="sheet_show")
-        size = b.selectbox("Text size", list(SIZES),
-                           index=2, key="sheet_size")
-        if show != "Whole song":
-            parts = [p for p in parts if p[0] == show]
-        rem = SIZES[size]
-        page = "".join(_block(n, t, rem) for n, t in parts)
-        st.markdown(page, unsafe_allow_html=True)
+        show(parts, "sheet")

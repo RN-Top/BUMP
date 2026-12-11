@@ -31,7 +31,9 @@ ElevenLabs cloud.
   length, a mixer and presets. Loops seamlessly and
   downloads as WAV.
 - **Voice** – learn your voice (record samples with
-  nothing playing out loud) or describe a voice, and
+  nothing playing out loud, with your lyrics, a
+  practice script or your own text on screen to
+  read or sing) or describe a voice, and
   save it for the Song and Booth tabs.
 - **Booth** – record yourself over your beat with the
   lyric sheet on screen. Headphones give the cleanest
@@ -66,6 +68,7 @@ bump/song_plan.py       lyrics to song plan
 bump/music.py           ElevenLabs Music calls
 bump/ui_booth.py        Booth tab
 bump/lyric_sheet.py     lyrics shown in the Booth
+bump/voice_script.py    text to read while recording
 bump/ui_voice.py        Voice tab
 bump/ui_design.py       Describe a voice
 bump/ui_songs.py        Saved tab
