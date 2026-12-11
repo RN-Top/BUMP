@@ -20,7 +20,8 @@ OLD_SECTIONS = ["Intro", "Verse 1", "Hook", "Verse 2",
 
 
 def state_keys():
-    keys = ["song_title", "style_text", "lyrics"]
+    keys = ["song_title", "style_text", "vocal_text",
+            "lyrics"]
     keys += SETTINGS
     keys += [f"grid_{t}" for t in TRACKS]
     keys += [f"lvl_{t}" for t in TRACKS]

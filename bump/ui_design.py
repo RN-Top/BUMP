@@ -35,7 +35,7 @@ def render(key):
     start = "" if idea.startswith("(") else idea
     desc = st.text_area("Voice description", value=start,
                         height=90, key=f"desc_{idea}")
-    st.caption("Previews read your Hook from the Lyrics "
+    st.caption("Previews read your Hook from the Song "
                "tab, or a sound-check line if it's empty.")
     ok = bool(key and len(desc.strip()) >= 20)
     if st.button("Create previews", disabled=not ok):

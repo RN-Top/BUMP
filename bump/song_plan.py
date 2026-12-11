@@ -16,7 +16,9 @@ def styles(style_text, bpm):
     out = [p.strip() for p in parts if p.strip()]
     if bpm:
         out.append(f"{int(bpm)} BPM")
-    return out[:50] or ["modern production", f"{bpm} BPM"]
+    if bpm and len(out) == 1:
+        out.insert(0, "modern polished production")
+    return out[:50]
 
 
 def _repeat(body):
@@ -50,9 +52,15 @@ def _duration(body, bpm):
     return max(6000, min(ms, 120000))
 
 
-def build(style_text, lyrics, bpm=90):
-    """Returns (plan dict, total seconds)."""
-    pos = styles(style_text, bpm)
+def build(style_text, lyrics, bpm=90, vocal_text=""):
+    """Returns (plan dict, total seconds).
+
+    Vocal styles go first and into every part, so the
+    singer sounds the same the whole way through.
+    """
+    vox = styles(vocal_text, 0) if vocal_text.strip() else []
+    pos = (vox + styles(style_text, bpm))[:50]
+    rest = (vox + styles(style_text, bpm)[:6])[:50]
     sections = lyrics_parse.split(lyrics)
     chunks = []
     total = 0
@@ -71,7 +79,7 @@ def build(style_text, lyrics, bpm=90):
                     "text": f"[{label}]\n{part}",
                     "duration_ms": ms,
                     "positive_styles": pos if not chunks
-                    else pos[:8],
+                    else rest,
                     "negative_styles": [],
                     "context_adherence": "high",
                 })

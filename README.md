@@ -11,42 +11,34 @@ ElevenLabs cloud.
 
 ## Tabs
 
+- **Song** – the main page, like Suno. Fill in:
+  - *Song title*
+  - *Style*: genre, mood, instruments
+  - *Vocals*: how the singing should sound
+  - *Lyrics*: the whole song in one box. Optional
+    tags like [Verse 1] or [Hook] mark parts, and
+    (repeat x7) under a part repeats it.
+
+  Tap **Create song** and ElevenLabs Music sings your
+  lyrics in that vocal sound. Optional extras:
+  - *Build it around my beat* uses the beat you made.
+  - *Sing it in my voice* takes the sung vocal out,
+    turns it into your saved voice and mixes it back.
+
+  Claude can also help write lyrics.
 - **Beat** – 16-step grid for 808, Kick, Snare, Clap,
   Hat and Open Hat. BPM, bars, swing, 808 note and
-  length, a mixer, and presets (Dirty South, Trap,
-  90s Boom Bap, Midwest Bounce, Miami Freestyle).
-  The beat loops seamlessly and downloads as WAV.
-- **Lyrics** – three boxes: Song title, Style and
-  Lyrics. Paste the whole song into Lyrics. Optional
-  tags like [Verse 1] or [Hook] split it into parts,
-  and a line like (repeat x7) repeats a part. Claude
-  can write more lyrics into it.
-- **Create** – like Suno: turns your title, style and
-  lyrics into a full song with sung vocals (ElevenLabs
-  Music, paid plan). Can build the song around your
-  own beat. Then *Swap in my voice* splits out the AI
-  vocal, converts it to your cloned voice and mixes it
-  back in.
-- **Booth** – play the beat and record your take with
-  the iPhone mic, with your lyric sheet on screen
-  (pick a section and text size). Two modes:
-  - *Headphones*: full beat, cleanest take.
-  - *Phone speaker*: no headphones needed, but the
-    beat leaks into the mic, so takes sound muddier.
-    You hear a quiet guide beat (no 808), and a
-    noise gate cuts bleed between your lines.
-  The mix always uses the full, clean beat. Adjust
-  levels and offset, then download.
-- **Voice** – two ways to get a voice:
-  - *Learn my voice*: record clean samples with
-    nothing playing out loud, and clone your voice.
-  - *Describe a voice*: type what you want, like
-    "ethereal female, soft Irish lilt", hear previews
-    and save one.
-  Then convert your take into that voice and mix it.
-- **Songs** – save everything (grid, settings, lyrics,
-  take, mix, created song) as one `.bump7s.zip` file and open it
-  again later.
+  length, a mixer and presets. Loops seamlessly and
+  downloads as WAV.
+- **Voice** – learn your voice (record samples with
+  nothing playing out loud) or describe a voice, and
+  save it for the Song and Booth tabs.
+- **Booth** – record yourself over your beat with the
+  lyric sheet on screen. Headphones give the cleanest
+  take; phone speaker mode works but sounds muddier.
+  Mix and download.
+- **Saved** – save everything as one `.bump7s.zip`
+  file and open it again later.
 
 ## Files
 
@@ -67,16 +59,16 @@ bump/ai_writer.py       blueprint + Claude
 bump/voice.py           ElevenLabs calls
 bump/songs.py           save/open song files
 bump/ui_beat.py         Beat tab
-bump/ui_lyrics.py       Lyrics tab
+bump/ui_lyrics.py       Song tab: title, style, lyrics
 bump/lyrics_parse.py    splits lyrics into parts
-bump/ui_create.py       Create tab
+bump/ui_create.py       Song tab: create + my voice
 bump/song_plan.py       lyrics to song plan
 bump/music.py           ElevenLabs Music calls
 bump/ui_booth.py        Booth tab
 bump/lyric_sheet.py     lyrics shown in the Booth
 bump/ui_voice.py        Voice tab
 bump/ui_design.py       Describe a voice
-bump/ui_songs.py        Songs tab
+bump/ui_songs.py        Saved tab
 ```
 
 ## Deploy on Streamlit Community Cloud
@@ -96,7 +88,7 @@ ElevenLabs plan.
 ## Notes
 
 - Streamlit Cloud forgets files when it restarts, so
-  save songs with the Songs tab and keep the file.
+  save songs with the Saved tab and keep the file.
 - iPhone Safari may pause or quiet the beat while the
   mic records. Fix timing with the Offset slider.
 - Without headphones, expect a muddier take.

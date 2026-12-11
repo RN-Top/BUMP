@@ -15,21 +15,20 @@ keys.sidebar()
 
 st.markdown('<div class="bump-title">BUMP7s</div>',
             unsafe_allow_html=True)
-st.markdown('<div class="bump-sub">Beat grid · lyrics · '
-            'AI songs · your voice</div>',
+st.markdown('<div class="bump-sub">Your lyrics · AI vocals · '
+            'your beat · your voice</div>',
             unsafe_allow_html=True)
 
-tabs = st.tabs(["Beat", "Lyrics", "Create", "Booth",
-               "Voice", "Songs"])
+tabs = st.tabs(["Song", "Beat", "Voice", "Booth",
+               "Saved"])
 with tabs[0]:
-    ui_beat.render()
-with tabs[1]:
     ui_lyrics.render()
-with tabs[2]:
     ui_create.render()
+with tabs[1]:
+    ui_beat.render()
+with tabs[2]:
+    ui_voice.render()
 with tabs[3]:
     ui_booth.render()
 with tabs[4]:
-    ui_voice.render()
-with tabs[5]:
     ui_songs.render()

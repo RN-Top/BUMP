@@ -1,4 +1,4 @@
-"""Create tab: AI writes the whole song, then you can
+"""Song tab, bottom half: AI sings the song, then you can
 swap in your own voice."""
 import hashlib
 
@@ -29,9 +29,10 @@ def _generate(key, use_beat, strength):
     plan, secs = song_plan.build(
         st.session_state.get("style_text", ""),
         st.session_state.get("lyrics", ""),
-        st.session_state.get("bpm", 90))
+        st.session_state.get("bpm", 90),
+        st.session_state.get("vocal_text", "") or "")
     if not plan["chunks"]:
-        st.warning("Add lyrics in the Lyrics tab first.")
+        st.warning("Add lyrics above first.")
         return
     if use_beat:
         sid, ms = _beat_song_id(key)
@@ -67,12 +68,12 @@ def _voice_swap(key, voice_id, vocal_db):
 
 
 def _step_one(key):
-    st.markdown("**1. Create the song**")
-    st.caption("Uses your Title, Style and Lyrics from the "
-               "Lyrics tab. Put (repeat x7) under a section "
-               "to repeat it.")
-    use_beat = st.checkbox("Build it around my beat",
-                           key="use_beat")
+    st.markdown("### Create the song")
+    st.caption("Sings your lyrics with the vocal sound "
+               "and style you described above.")
+    use_beat = st.checkbox(
+        "Optional: build it around my beat (Beat tab)",
+        key="use_beat")
     strength = "medium"
     if use_beat:
         strength = st.select_slider(
@@ -82,7 +83,8 @@ def _step_one(key):
     plan, secs = song_plan.build(
         st.session_state.get("style_text", ""),
         st.session_state.get("lyrics", ""),
-        st.session_state.get("bpm", 90))
+        st.session_state.get("bpm", 90),
+        st.session_state.get("vocal_text", "") or "")
     if plan["chunks"]:
         st.caption(f"About {int(secs // 60)}:{int(secs % 60):02d}"
                    f" long, {len(plan['chunks'])} parts.")
@@ -102,20 +104,22 @@ def _step_one(key):
 
 
 def _step_two(key):
-    st.markdown("**2. Put my voice on it**")
+    st.markdown("### Optional: sing it in my voice")
     if not st.session_state.get("song_mp3"):
-        st.caption("Create a song first.")
+        st.caption("Create a song first. Then your saved "
+                   "voice can sing the lyrics.")
         return
     opts = _voice_options()
     if not opts:
-        st.caption("Make or load a voice in the Voice tab.")
+        st.caption("Learn or make a voice in the Voice "
+                   "tab, then pick it here.")
         return
     pick = st.selectbox("Voice", list(opts), key="swap_pick")
     vdb = st.slider("My vocal level (dB)", -12.0, 12.0, 0.0,
                     0.5, key="swap_db")
-    st.caption("Splits out the AI vocal, turns it into "
+    st.caption("Takes the sung vocal out, turns it into "
                "your voice, then mixes it back in.")
-    if st.button("Swap in my voice"):
+    if st.button("Sing it in this voice"):
         with st.spinner("Separating and converting..."):
             try:
                 _voice_swap(key, opts[pick], vdb)
@@ -130,7 +134,7 @@ def _step_two(key):
 
 
 def render():
-    st.subheader("Create")
+    st.divider()
     key = keys.get("ELEVENLABS_API_KEY")
     if not key:
         st.info("Add ELEVENLABS_API_KEY to create songs. "

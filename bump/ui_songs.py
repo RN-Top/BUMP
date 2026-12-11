@@ -28,7 +28,7 @@ def _open():
 
 
 def render():
-    st.subheader("Songs")
+    st.subheader("Saved songs")
     st.markdown("**Save this song**")
     st.caption("Saves the beat grid, settings, lyrics, "
                "style, your take, your mix and any created "

@@ -36,7 +36,7 @@ def render():
     with st.expander("Lyric sheet", expanded=True):
         if not parts:
             st.caption("No lyrics yet. Write them in the "
-                       "Lyrics tab and they show up here.")
+                       "Song tab and they show up here.")
             return
         names = ["Whole song"] + [n for n, _ in parts]
         a, b = st.columns(2)
