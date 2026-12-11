@@ -69,8 +69,8 @@ def _voice_swap(key, voice_id, vocal_db):
 
 def _step_one(key):
     st.markdown("### Create the song")
-    st.caption("Sings your lyrics in the style and "
-               "vocal sound you described above.")
+    st.caption("Sings your lyrics with the vocal sound "
+               "and style you described above.")
     use_beat = st.checkbox(
         "Optional: build it around my beat (Beat tab)",
         key="use_beat")
