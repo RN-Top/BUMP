@@ -4,10 +4,11 @@ __pycache__/
 venv/
 .env
 
-# Audio & Heavy AI Model Weights (Keep these off GitHub!)
-temp_audio/*
-!temp_audio/.gitkeep
-models/*.pth
-models/*.index
+# Never put API keys on GitHub
+.streamlit/secrets.toml
+
+# Audio and saved songs stay on your phone
 *.wav
 *.mp3
+*.m4a
+*.bump7s.zip
