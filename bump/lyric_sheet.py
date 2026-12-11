@@ -3,18 +3,21 @@ import html
 
 import streamlit as st
 
-from .ui_lyrics import SECTIONS
+from . import lyrics_parse
 
 SIZES = {"Small": 1.0, "Medium": 1.25,
          "Large": 1.5, "Huge": 1.9}
 
 
 def _sections():
+    text = st.session_state.get("lyrics", "") or ""
     out = []
-    for name in SECTIONS:
-        text = st.session_state.get(f"sec_{name}", "") or ""
-        if text.strip():
-            out.append((name, text.strip()))
+    seen = {}
+    for name, body in lyrics_parse.split(text):
+        seen[name] = seen.get(name, 0) + 1
+        if seen[name] > 1:
+            name = f"{name} ({seen[name]})"
+        out.append((name, body))
     return out
 
 
@@ -33,7 +36,7 @@ def render():
     with st.expander("Lyric sheet", expanded=True):
         if not parts:
             st.caption("No lyrics yet. Write them in the "
-                       "Lyrics tab and they show up here.")
+                       "Song tab and they show up here.")
             return
         names = ["Whole song"] + [n for n, _ in parts]
         a, b = st.columns(2)

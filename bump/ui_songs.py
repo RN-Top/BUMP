@@ -17,7 +17,7 @@ def _open():
         st.session_state[k] = v
     st.session_state["grid_ready"] = True
     st.session_state.pop("converted", None)
-    for k in ("take_wav", "mix_wav"):
+    for k in songs.AUDIO:
         st.session_state.pop(k, None)
     for k, v in audio.items():
         st.session_state[k] = v
@@ -28,10 +28,11 @@ def _open():
 
 
 def render():
-    st.subheader("Songs")
+    st.subheader("Saved songs")
     st.markdown("**Save this song**")
     st.caption("Saves the beat grid, settings, lyrics, "
-               "style, your take and your mix in one file. "
+               "style, your take, your mix and any created "
+               "song in one file. "
                "On iPhone it goes to Files > Downloads.")
     title = st.session_state.get("song_title", "")
     blob = songs.pack(st.session_state)

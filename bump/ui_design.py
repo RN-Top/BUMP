@@ -1,7 +1,7 @@
 """Describe a voice in words and AI creates it."""
 import streamlit as st
 
-from . import voice
+from . import lyrics_parse, voice
 
 IDEAS = [
     "Ethereal female, airy and breathy, soft Irish lilt",
@@ -18,8 +18,8 @@ DEFAULT_TEXT = (
 
 
 def _sample_text():
-    hook = st.session_state.get("sec_Hook", "") or ""
-    text = hook.strip() or DEFAULT_TEXT
+    lyrics = st.session_state.get("lyrics", "") or ""
+    text = lyrics_parse.hook(lyrics) or DEFAULT_TEXT
     while len(text) < 100:
         text = text + " " + DEFAULT_TEXT
     return text[:1000]
@@ -35,7 +35,7 @@ def render(key):
     start = "" if idea.startswith("(") else idea
     desc = st.text_area("Voice description", value=start,
                         height=90, key=f"desc_{idea}")
-    st.caption("Previews read your Hook from the Lyrics "
+    st.caption("Previews read your Hook from the Song "
                "tab, or a sound-check line if it's empty.")
     ok = bool(key and len(desc.strip()) >= 20)
     if st.button("Create previews", disabled=not ok):
