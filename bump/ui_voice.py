@@ -1,7 +1,7 @@
 """Voice tab: clone your voice, convert your take."""
 import streamlit as st
 
-from . import keys, ui_design, voice
+from . import keys, ui_design, voice, voice_script
 from .audio_io import to_wav
 
 SAMPLE_KEYS = ["sample_1", "sample_2", "sample_3"]
@@ -43,6 +43,7 @@ def _teach(key):
     st.caption("Quiet room, phone about a hand's width "
                "from your mouth. Aim for 1 to 2 minutes "
                "total: talk, rap and sing a little.")
+    voice_script.render()
     for i, k in enumerate(SAMPLE_KEYS, 1):
         st.audio_input(f"Sample {i}", key=k)
     st.file_uploader("Or upload samples",
