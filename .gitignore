@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+# Audio & Heavy AI Model Weights (Keep these off GitHub!)
+temp_audio/*
+!temp_audio/.gitkeep
+models/*.pth
+models/*.index
+*.wav
+*.mp3
