@@ -67,7 +67,8 @@ def render():
         "Optional tags split it into parts:\n"
         "[Verse 1]\n...\n[Hook]\n...\n(repeat x4)")
     st.caption("Tags like [Verse 1] or [Hook] mark parts. "
-               "(repeat x7) under a part repeats it.")
+               "(repeat x4) under the hook brings it back "
+               "after each verse and the bridge.")
 
     plan = _plan()
     with st.expander("Write with Claude"):

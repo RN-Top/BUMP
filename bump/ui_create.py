@@ -25,12 +25,17 @@ def _beat_song_id(key):
     return st.session_state["beat_up_id"], 30000
 
 
-def _generate(key, use_beat, strength):
-    plan, secs = song_plan.build(
+def _plan():
+    return song_plan.build(
         st.session_state.get("style_text", ""),
         st.session_state.get("lyrics", ""),
         st.session_state.get("bpm", 90),
-        st.session_state.get("vocal_text", "") or "")
+        st.session_state.get("vocal_text", "") or "",
+        st.session_state.get("exact_order", False))
+
+
+def _generate(key, use_beat, strength):
+    plan, secs = _plan()
     if not plan["chunks"]:
         st.warning("Add lyrics above first.")
         return
@@ -80,14 +85,13 @@ def _step_one(key):
             "How closely to follow my beat",
             ["low", "medium", "high", "xhigh"],
             value="medium", key="beat_strength")
-    plan, secs = song_plan.build(
-        st.session_state.get("style_text", ""),
-        st.session_state.get("lyrics", ""),
-        st.session_state.get("bpm", 90),
-        st.session_state.get("vocal_text", "") or "")
+    st.checkbox("Keep my exact order (no auto-arranging "
+                "of repeats)", key="exact_order")
+    plan, secs = _plan()
     if plan["chunks"]:
-        st.caption(f"About {int(secs // 60)}:{int(secs % 60):02d}"
-                   f" long, {len(plan['chunks'])} parts.")
+        mins = f"{int(secs // 60)}:{int(secs % 60):02d}"
+        st.caption(f"About {mins} long. Song order: "
+                   + " → ".join(song_plan.order(plan)))
     if st.button("Create song", disabled=not key):
         with st.spinner("Making your song. This can take "
                         "a few minutes..."):

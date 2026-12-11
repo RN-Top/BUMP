@@ -16,8 +16,11 @@ ElevenLabs cloud.
   - *Style*: genre, mood, instruments
   - *Vocals*: how the singing should sound
   - *Lyrics*: the whole song in one box. Optional
-    tags like [Verse 1] or [Hook] mark parts, and
-    (repeat x7) under a part repeats it.
+    tags like [Verse 1] or [Hook] mark parts.
+    (repeat x4) under the hook brings it back after
+    each verse and the bridge, with at most two in
+    a row at the end. The song order shows before
+    you create, and you can keep your exact order.
 
   Tap **Create song** and ElevenLabs Music sings your
   lyrics in that vocal sound. Optional extras:
