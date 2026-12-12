@@ -96,22 +96,13 @@ bump/ui_songs.py        Saved tab
 2. On share.streamlit.io, create an app from the
    repo, branch `main`, main file `app.py`.
 3. In the app's Settings > Secrets, paste the lines
-   from `secrets_example.toml` with your real keys
-   and a password of your choice.
+   from `secrets_example.toml` with your real keys.
 
 The beat grid, lyrics, booth and song saving all work
 with no keys. Claude needs `ANTHROPIC_API_KEY`.
 Creating songs, voice cloning, voice design and
 conversion need `ELEVENLABS_API_KEY` and a paid
 ElevenLabs plan.
-
-## Access and credits
-
-Your keys in Secrets only work after you type
-`APP_PASSWORD` in the **Access** box at the top, so
-nobody else can spend your credits. Anyone else can
-use the app with their own ElevenLabs key, which is
-kept only for their visit.
 
 ## Notes
 
