@@ -66,7 +66,9 @@ def render():
         placeholder="Paste the whole song here.\n\n"
         "Optional tags split it into parts:\n"
         "[Verse 1]\n...\n[Hook]\n...\n(repeat x4)")
-    st.caption("Tags like [Verse 1] or [Hook] mark parts. "
+    st.caption("Tags like [Verse 1], **Verse 1** or Chorus: "
+               "mark parts. # headings and long (notes) "
+               "aren't sung. "
                "(repeat x4) under the hook brings it back "
                "after each verse and the bridge.")
 
