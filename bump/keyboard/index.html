@@ -6,70 +6,152 @@
 <style>
   * { box-sizing: border-box; -webkit-user-select: none;
       user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: system-ui, -apple-system, sans-serif;
-         color: #f5f7fa; background: transparent; }
-  .wrap { background: #161b24; border: 1px solid #2c3546;
-          border-radius: 12px; padding: 10px; }
+  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif;
+         background: transparent; color: #e8e8e8; }
+  /* ---- the synth case ---- */
+  .synth { display: flex; border-radius: 10px; overflow: hidden;
+           box-shadow: 0 10px 24px rgba(0,0,0,.6),
+                       0 2px 0 rgba(255,255,255,.05) inset; }
+  .cheek { width: 12px; flex: none;
+           background: linear-gradient(90deg, #4a2a16, #7a4a28 40%,
+             #5c351c 60%, #3b2010);
+           background-size: 100% 100%; }
+  .cheek.r { background: linear-gradient(270deg, #4a2a16, #7a4a28 40%,
+             #5c351c 60%, #3b2010); }
+  .body { flex: 1; min-width: 0;
+          background: linear-gradient(180deg, #2b2d31, #1b1c1f 70%,
+            #141517); padding: 8px 8px 0; }
+  .stripe { height: 4px; margin: 0 -8px 8px;
+            background: linear-gradient(90deg, #ff4d2e, #ff9a1f,
+              #ffd23f, #2ec4ff, #9b5cff); }
+  .top { display: flex; align-items: center; gap: 8px;
+         margin-bottom: 8px; }
+  .brand { font-weight: 900; font-style: italic; letter-spacing: 1px;
+           font-size: 15px; color: #f2f2f2; line-height: 1; }
+  .brand small { display: block; font-size: 8px; font-style: normal;
+                 letter-spacing: 2px; color: #ff9a1f; margin-top: 2px; }
+  /* ---- LCD ---- */
+  .lcd { flex: 1; min-width: 0; height: 38px; border-radius: 4px;
+         background: linear-gradient(180deg, #9fd36b, #84bd52);
+         box-shadow: 0 0 0 2px #0b0b0c, inset 0 2px 5px rgba(0,0,0,.45);
+         padding: 3px 7px; font-family: "Courier New", monospace;
+         color: #1d2b12; font-weight: 700; font-size: 12px;
+         line-height: 16px; overflow: hidden; white-space: nowrap; }
+  .lcd .dim { opacity: .55; }
+  /* ---- hardware buttons ---- */
   .row { display: flex; flex-wrap: wrap; gap: 6px;
          align-items: center; margin-bottom: 8px; }
-  button { background: #1f2633; color: #fff; border: 1px solid #3a4558;
-           border-radius: 9px; padding: 8px 10px; font-size: 14px;
-           font-weight: 600; touch-action: manipulation; }
-  button.on { border-color: #7dd3fc; color: #7dd3fc; }
-  button.go { background: #7dd3fc; color: #0f1218; border-color: #7dd3fc; }
-  .seg button { border-radius: 0; margin-left: -1px; }
-  .seg button:first-child { border-radius: 9px 0 0 9px; }
-  .seg button:last-child { border-radius: 0 9px 9px 0; }
-  .seg { display: flex; }
-  .label { color: #9aa4b2; font-size: 13px; }
+  button { position: relative; font-family: inherit;
+           background: linear-gradient(180deg, #4a4d54, #33363b);
+           color: #f0f0f0; border: 1px solid #0d0e10;
+           border-radius: 5px; padding: 7px 9px 7px 20px;
+           font-size: 12px; font-weight: 700; letter-spacing: .3px;
+           box-shadow: 0 2px 0 #0d0e10, inset 0 1px 0 rgba(255,255,255,.15);
+           touch-action: manipulation; }
+  button::before { content: ""; position: absolute; left: 7px;
+           top: 50%; width: 6px; height: 6px; margin-top: -3px;
+           border-radius: 50%; background: #3a1410;
+           box-shadow: inset 0 1px 1px rgba(0,0,0,.6); }
+  button.on::before { background: #ff3b2e;
+           box-shadow: 0 0 6px #ff3b2e, 0 0 2px #ffb3ab inset; }
+  button:active { transform: translateY(2px);
+           box-shadow: 0 0 0 #0d0e10, inset 0 1px 0 rgba(255,255,255,.1); }
+  button.plain { padding-left: 9px; }
+  button.plain::before { display: none; }
+  button.go { background: linear-gradient(180deg, #ff9a1f, #e5600f);
+           color: #1a0e04; padding-left: 9px; }
+  button.go::before { display: none; }
+  .seg { display: flex; gap: 4px; }
+  .label { color: #9aa0a8; font-size: 11px; font-weight: 700;
+           letter-spacing: 1px; text-transform: uppercase; }
+  /* ---- LED step lights ---- */
   .steps { display: grid; grid-template-columns: repeat(16, 1fr);
-           gap: 2px; margin-bottom: 8px; }
-  .cell { height: 18px; border-radius: 3px; background: #232b39;
-          font-size: 10px; text-align: center; line-height: 18px;
-          color: #0f1218; }
-  .cell.beat { background: #2c3546; }
-  .cell.has { background: #7dd3fc; }
-  .cell.now { outline: 2px solid #ffffff; }
-  .keys { position: relative; height: 150px; touch-action: none; }
-  .white { position: absolute; top: 0; height: 150px;
-           background: #f5f7fa; border: 1px solid #0f1218;
-           border-radius: 0 0 6px 6px; }
-  .black { position: absolute; top: 0; height: 92px; z-index: 2;
-           background: #0f1218; border: 1px solid #3a4558;
-           border-radius: 0 0 5px 5px; }
-  .white.down { background: #7dd3fc; }
-  .black.down { background: #38bdf8; }
-  .name { position: absolute; bottom: 4px; width: 100%;
-          text-align: center; font-size: 10px; color: #5b6576; }
-  .msg { color: #7dd3fc; font-size: 13px; min-height: 18px; }
+           gap: 3px; margin: 2px 0 8px; padding: 5px;
+           background: #0e0f11; border-radius: 4px;
+           box-shadow: inset 0 1px 3px rgba(0,0,0,.8); }
+  .cell { height: 9px; border-radius: 5px; background: #3a1410;
+          box-shadow: inset 0 1px 1px rgba(0,0,0,.6); font-size: 0; }
+  .cell.beat { background: #4a1a14; }
+  .cell.has { background: #ff3b2e; box-shadow: 0 0 6px #ff3b2e; }
+  .cell.now { background: #ffd23f; box-shadow: 0 0 8px #ffd23f; }
+  /* ---- keybed ---- */
+  .keybed { background: #0b0b0c; padding: 4px 0 0;
+            margin: 0 -8px; box-shadow: inset 0 4px 6px rgba(0,0,0,.9); }
+  .keys { position: relative; height: 160px; touch-action: none; }
+  .white { position: absolute; top: 0; height: 160px;
+           background: linear-gradient(180deg, #e9e9e6 0%, #fbfbf8 12%,
+             #ffffff 70%, #e4e4e0 100%);
+           border: 1px solid #1b1b1b; border-top: none;
+           border-radius: 0 0 5px 5px;
+           box-shadow: inset 0 -6px 0 #d2d2cc,
+             inset 0 -7px 0 rgba(0,0,0,.15), 0 2px 2px rgba(0,0,0,.5);
+           transition: transform .03s; }
+  .white.down { transform: translateY(2px);
+           background: linear-gradient(180deg, #d9d9d5, #ececea 70%,
+             #dcdcd7);
+           box-shadow: inset 0 -2px 0 #c7c7c0, inset 0 6px 10px
+             rgba(0,0,0,.18); }
+  .black { position: absolute; top: 0; height: 98px; z-index: 2;
+           background: linear-gradient(180deg, #111 0%, #2a2a2a 75%,
+             #3b3b3b 88%, #161616 100%);
+           border: 1px solid #000; border-top: none;
+           border-radius: 0 0 4px 4px;
+           box-shadow: inset 0 -8px 0 #0a0a0a,
+             inset 2px 0 1px rgba(255,255,255,.12),
+             inset -2px 0 1px rgba(255,255,255,.05),
+             0 3px 4px rgba(0,0,0,.6);
+           transition: transform .03s; }
+  .black.down { transform: translateY(2px);
+           box-shadow: inset 0 -3px 0 #0a0a0a,
+             0 1px 2px rgba(0,0,0,.6);
+           background: linear-gradient(180deg, #0c0c0c, #222 80%, #111); }
+  .name { position: absolute; bottom: 12px; width: 100%;
+          text-align: center; font-size: 9px; font-weight: 700;
+          color: #9a9a94; }
+  .bottom { display: flex; gap: 6px; align-items: center;
+            padding: 8px 0; flex-wrap: wrap; }
+  .msg { color: #ffd23f; font-size: 12px; font-weight: 700; }
 </style>
 </head>
 <body>
-<div class="wrap" id="app">
-  <div class="row">
-    <button id="beatBtn">▶ Beat</button>
-    <div class="seg" id="modes">
-      <button data-m="jam" class="on">Jam</button>
-      <button data-m="live">Record live</button>
-      <button data-m="step">Step</button>
+<div class="synth" id="app">
+  <div class="cheek"></div>
+  <div class="body">
+    <div class="stripe"></div>
+    <div class="top">
+      <div class="brand">BUMP7s<small>SYNTH-80</small></div>
+      <div class="lcd">
+        <div id="lcdSound">80s Saw Lead</div>
+        <div><span id="lcdMode">JAM</span>
+          <span class="dim" id="lcdInfo"></span></div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="beatBtn">Beat</button>
+      <div class="seg" id="modes">
+        <button data-m="jam" class="on">Jam</button>
+        <button data-m="live">Rec live</button>
+        <button data-m="step">Step</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Oct</span>
+      <button id="octDown" class="plain">−</button>
+      <span id="octLabel" class="label">C3</span>
+      <button id="octUp" class="plain">+</button>
+      <span id="stepInfo" class="label"></span>
+      <button id="restBtn" class="plain" style="display:none">Rest</button>
+      <button id="undoBtn" class="plain">Undo</button>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="keybed"><div class="keys" id="keys"></div></div>
+    <div class="bottom">
+      <button id="clearBtn" class="plain">Clear</button>
+      <button id="sendBtn" class="go">Send to beat</button>
+      <span class="msg" id="msg"></span>
     </div>
   </div>
-  <div class="row">
-    <span class="label">Octave</span>
-    <button id="octDown">−</button>
-    <span id="octLabel" class="label">C3</span>
-    <button id="octUp">+</button>
-    <span id="stepInfo" class="label"></span>
-    <button id="restBtn" style="display:none">Rest</button>
-    <button id="undoBtn">Undo</button>
-  </div>
-  <div class="steps" id="steps"></div>
-  <div class="keys" id="keys"></div>
-  <div class="row" style="margin-top:8px">
-    <button id="clearBtn">Clear</button>
-    <button id="sendBtn" class="go">✓ Send to beat</button>
-    <span class="msg" id="msg"></span>
-  </div>
+  <div class="cheek r"></div>
 </div>
 <script>
 "use strict";
@@ -188,13 +270,13 @@ function startBeat() {
     beatSrc.connect(c.destination);
     beatStart = c.currentTime + 0.05;
     beatSrc.start(beatStart);
-    $("beatBtn").textContent = "■ Stop"; $("beatBtn").className = "on";
+    $("beatBtn").textContent = "Stop"; $("beatBtn").className = "on";
     tick();
   });
 }
 function stopBeat() {
   if (beatSrc) { try { beatSrc.stop(); } catch (e) {} beatSrc = null; }
-  $("beatBtn").textContent = "▶ Beat"; $("beatBtn").className = "";
+  $("beatBtn").textContent = "Beat"; $("beatBtn").className = "";
   drawSteps();
 }
 function liveStep() {
@@ -272,7 +354,7 @@ function press(id, el) {
   held[id] = { midi: midi, v: voice(midi), el: el };
   if (mode === "live") {
     var s = liveStep();
-    if (s < 0) say("Tap ▶ Beat first to record live.");
+    if (s < 0) say("Tap Beat first to record live.");
     else addNote(midi, s);
   } else if (mode === "step") {
     addNote(midi, stepPos);
@@ -320,6 +402,14 @@ function drawSteps() {
   $("stepInfo").textContent = mode === "step"
     ? "Step " + (stepPos + 1) + "/16" : "";
   $("restBtn").style.display = mode === "step" ? "" : "none";
+  lcd(now);
+}
+function lcd(now) {
+  $("lcdSound").textContent = args.sound.toUpperCase();
+  var m = { jam: "JAM", live: "REC LIVE", step: "STEP" }[mode];
+  $("lcdMode").textContent = m + "  " + args.bpm + "BPM";
+  $("lcdInfo").textContent = notes.length
+    ? notes.length + " NOTES" : "";
 }
 
 function $(id) { return document.getElementById(id); }
