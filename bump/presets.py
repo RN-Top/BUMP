@@ -54,6 +54,31 @@ PRESETS = {
             "Hat": ALL,
         },
     },
+    "80s Synthwave": {
+        "bpm": 108,
+        "steps": {
+            "Kick": [1, 5, 9, 13],
+            "Snare": [5, 13],
+            "Clap": [5, 13],
+            "Hat": EIGHTHS,
+            "Open Hat": [16],
+        },
+        "synth": {
+            "sound": "80s Saw Lead",
+            "root": "A",
+            "scale": "Minor",
+            "oct": 3,
+            "len": 2,
+            "rows": {
+                0: [1, 11],
+                2: [3],
+                4: [5, 13],
+                7: [7],
+                5: [9],
+                3: [15],
+            },
+        },
+    },
     "Empty": {
         "bpm": 120,
         "steps": {},
