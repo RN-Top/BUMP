@@ -25,17 +25,12 @@ def blueprint(title, style, lyrics, bpm, bars):
     return "\n".join(lines).strip() + "\n"
 
 
-def ask_claude(key, request, plan, max_tokens=1200):
-    prompt = (
-        "Song blueprint so far:\n"
-        f"{plan}\n\n"
-        f"Request: {request}"
-    )
+def _call(key, messages, max_tokens):
     body = {
         "model": MODEL,
         "max_tokens": max_tokens,
         "system": SYSTEM,
-        "messages": [{"role": "user", "content": prompt}],
+        "messages": messages,
     }
     headers = {
         "x-api-key": key,
@@ -43,12 +38,34 @@ def ask_claude(key, request, plan, max_tokens=1200):
         "content-type": "application/json",
     }
     r = requests.post(API, json=body, headers=headers,
-                      timeout=90)
+                      timeout=180)
     if r.status_code != 200:
         msg = r.text[:300]
         raise RuntimeError(f"Claude error {r.status_code}: {msg}")
-    parts = r.json().get("content", [])
-    return "".join(
-        p.get("text", "") for p in parts
-        if p.get("type") == "text"
-    ).strip()
+    data = r.json()
+    text = "".join(
+        p.get("text", "") for p in data.get("content", [])
+        if p.get("type") == "text")
+    return text, data.get("stop_reason")
+
+
+def ask_claude(key, request, plan, max_tokens=4000):
+    """Writes lyrics. If the answer runs long, asks
+    Claude to keep going, so nothing gets cut off."""
+    prompt = (
+        "Song blueprint so far:\n"
+        f"{plan}\n\n"
+        f"Request: {request}"
+    )
+    messages = [{"role": "user", "content": prompt}]
+    out = ""
+    for _ in range(3):
+        text, stop = _call(key, messages, max_tokens)
+        out += text
+        if stop != "max_tokens":
+            break
+        messages = [
+            {"role": "user", "content": prompt},
+            {"role": "assistant", "content": out.rstrip()},
+        ]
+    return out.strip()

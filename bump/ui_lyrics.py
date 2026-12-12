@@ -1,4 +1,6 @@
 """Song tab, top half: title, style, vocals, lyrics."""
+import html
+
 import streamlit as st
 
 from . import keys
@@ -45,7 +47,11 @@ def _claude_help(plan):
                 st.error(str(e))
     out = st.session_state.get("claude_out", "")
     if out:
-        st.text(out)
+        # wraps on phones, so lines don't run off screen
+        body = html.escape(out).replace("\n", "<br>")
+        st.markdown(
+            '<div class="bump-sheet" style="font-size:1rem">'
+            f"{body}</div>", unsafe_allow_html=True)
         st.button("Add to my lyrics", on_click=_add_claude)
 
 

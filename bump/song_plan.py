@@ -5,7 +5,8 @@ import re
 from . import lyrics_parse
 
 MAX_CHUNKS = 30
-MAX_TOTAL_MS = 600000
+MAX_TOTAL_MS = 300000  # ElevenLabs: 5 min per song
+MIN_PART_MS = 3000
 MAX_IN_A_ROW = 2
 REPEAT = re.compile(
     r"^\s*\(?\s*(repeat\s*)?x\s*(\d{1,2})\s*\)?\s*$",
@@ -189,9 +190,21 @@ def _split_long(name, body, max_lines=16):
 
 
 def _duration(body, bpm):
+    """Time for a part, so every word fits.
+
+    Each line gets at least one bar, more if it's
+    wordy (about 2.5 sung words a second), rounded up
+    to whole bars.
+    """
     lines = [x for x in body.splitlines() if x.strip()]
     bar = 4 * 60.0 / max(40, bpm or 90)
-    ms = int(max(1, len(lines)) * bar * 1000)
+    secs = 0.0
+    for line in lines or [""]:
+        need = len(line.split()) / 2.5
+        bars = max(1, int(-(-need // bar)))
+        secs += bars * bar
+    secs += bar  # a little room to breathe at the end
+    ms = int(secs * 1000)
     return max(6000, min(ms, 120000))
 
 
@@ -213,8 +226,6 @@ def build(style_text, lyrics, bpm=90, vocal_text="",
             ms = _duration(part, bpm)
             if len(chunks) >= MAX_CHUNKS:
                 break
-            if total + ms > MAX_TOTAL_MS:
-                break
             chunks.append({
                 "text": f"[{label}]\n{part}",
                 "duration_ms": ms,
@@ -223,7 +234,20 @@ def build(style_text, lyrics, bpm=90, vocal_text="",
                 "context_adherence": "high",
             })
             total += ms
+    total = _fit(chunks, total)
     return {"chunks": chunks}, total / 1000.0
+
+
+def _fit(chunks, total):
+    """Over 5 minutes? Shrink every part evenly instead
+    of cutting parts off the end."""
+    if total <= MAX_TOTAL_MS:
+        return total
+    k = MAX_TOTAL_MS / total
+    for c in chunks:
+        c["duration_ms"] = max(MIN_PART_MS,
+                               int(c["duration_ms"] * k))
+    return sum(c["duration_ms"] for c in chunks)
 
 
 def order(plan):
