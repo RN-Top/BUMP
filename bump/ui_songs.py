@@ -16,6 +16,8 @@ def _open():
     for k, v in settings.items():
         st.session_state[k] = v
     st.session_state["grid_ready"] = True
+    st.session_state["kb_rev"] = st.session_state.get(
+        "kb_rev", 0) + 1
     st.session_state.pop("converted", None)
     for k in songs.AUDIO:
         st.session_state.pop(k, None)

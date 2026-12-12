@@ -28,6 +28,7 @@ def state_keys():
     keys += ["synth_sound", "synth_root", "synth_scale",
              "synth_oct", "synth_len", "lvl_Synth"]
     keys += [f"synth_row_{i}" for i in range(8)]
+    keys += ["kb_notes"]
     return keys
 
 
