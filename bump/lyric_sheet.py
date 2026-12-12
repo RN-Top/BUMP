@@ -16,6 +16,11 @@ def _sections():
     out = []
     seen = {}
     for name, body in lyrics_parse.split(text):
+        body = "\n".join(
+            lyrics_parse.clean(x) for x in body.splitlines()
+            if not x.strip().startswith("#")).strip()
+        if not body:
+            continue
         seen[name] = seen.get(name, 0) + 1
         if seen[name] > 1:
             name = f"{name} ({seen[name]})"

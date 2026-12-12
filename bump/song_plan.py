@@ -101,7 +101,9 @@ def arrange(lyrics, exact=False):
         if name == "Lyrics":
             name = "Verse"
         body, times = _repeat(body)
-        parts.append((name, body, times))
+        body = _clean_body(body)
+        if body:
+            parts.append((name, body, times))
 
     if exact:
         out = []
@@ -142,6 +144,36 @@ def _ending(name, body, left):
         out.append((f"Final {name}" if final else name,
                     body))
     return out
+
+
+MAX_LINE = 180  # ElevenLabs allows 200 per line
+
+
+def _wrap(line):
+    """Breaks a long line at spaces so none is too long."""
+    out, cur = [], ""
+    for word in line.split():
+        if len(cur) + len(word) + 1 > MAX_LINE and cur:
+            out.append(cur)
+            cur = word
+        else:
+            cur = (cur + " " + word).strip()
+    if cur:
+        out.append(cur[:MAX_LINE])
+    return out
+
+
+def _clean_body(body):
+    """Drops headings and production notes; strips
+    markdown; wraps long lines."""
+    lines = []
+    for raw in body.splitlines():
+        if lyrics_parse.is_note(raw):
+            continue
+        t = lyrics_parse.clean(raw)
+        if t:
+            lines += _wrap(t)
+    return "\n".join(lines)
 
 
 def _split_long(name, body, max_lines=16):

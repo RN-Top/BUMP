@@ -5,21 +5,55 @@ A section starts at a tag line like [Verse 1] or
 """
 import re
 
-TAG = re.compile(r"^\s*\[([^\]]{1,40})\]\s*$")
+TAG = re.compile(r"^\[([^\]]{1,60})\]$")
+SECTION = (r"(intro|outro|hook|chorus|bridge|refrain|"
+           r"interlude|breakdown|drop|post[- ]?chorus|"
+           r"pre[- ]?(hook|chorus)|verse)")
+# "Verse 1", "Verse 2 (Her)", "Chorus:", "Bridge - slow"
 WORD = re.compile(
-    r"^\s*((intro|outro|hook|chorus|bridge|refrain|"
-    r"pre[- ]?(hook|chorus)|verse(\s*\d+)?))\s*:?\s*$",
+    r"^(?P<name>" + SECTION + r"(\s*\d+)?)\s*"
+    r"(?P<extra>[-–—:(].{0,30})?$",
     re.IGNORECASE,
 )
+MARKS = "*_~`>"
+
+
+def clean(line):
+    """Strips markdown like **bold**, # headings, > quotes."""
+    t = line.strip()
+    t = t.lstrip("#").strip()
+    t = t.strip(MARKS).strip()
+    return t
+
+
+def is_note(line):
+    """True for lines that are notes, not lyrics:
+    # headings, and long (production notes) or ones
+    with BPM. Short (yeah)-style ad-libs stay."""
+    raw = line.strip()
+    if raw.startswith("#"):
+        return True
+    t = clean(raw)
+    if not t:
+        return False
+    inside = t[0] in "([" and t[-1] in ")]"
+    if inside and (len(t) > 40 or "bpm" in t.lower()):
+        return True
+    return False
 
 
 def _tag(line):
-    m = TAG.match(line)
+    t = clean(line)
+    if not t or len(t) > 60:
+        return None
+    m = TAG.match(t)
     if m:
-        return m.group(1).strip()
-    m = WORD.match(line)
-    if m:
-        return m.group(1).strip().title()
+        return clean(m.group(1))
+    m = WORD.match(t)
+    if m and len(t) <= 40:
+        name = m.group("name").strip().title()
+        extra = (m.group("extra") or "").strip(" -–—:")
+        return f"{name} {extra}".strip() if extra else name
     return None
 
 
