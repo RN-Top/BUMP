@@ -35,10 +35,14 @@ ElevenLabs cloud.
 - **Beat** – 16-step grid for 808, Kick, Snare, Clap,
   Hat and Open Hat. BPM, bars, swing, 808 note and
   length, a mixer and presets (incl. 80s Synthwave).
-  **80s Synth keys**: a little piano roll (8 notes in
-  your key and scale) with Saw Lead, Square Lead,
-  Brass Stab, Soft Pad, Synth Bass and Bell Keys. Loops seamlessly and
-  downloads as WAV.
+  **80s Keyboard**: a real piano keyboard you tap
+  and play (2 octaves, 6 sounds: Saw Lead, Square
+  Lead, Brass Stab, Soft Pad, Synth Bass, Bell Keys).
+  *Jam* just plays, *Record live* records over the
+  looping beat (notes snap to the grid), *Step* puts
+  one note per step like an old Casio. *Send to beat*
+  adds your notes to the beat. A note grid is there
+  for fine-tuning.
 - **Voice** – learn your voice (record samples with
   nothing playing out loud, with your lyrics, a
   practice script or your own text on screen to
@@ -67,7 +71,9 @@ bump/keys.py            API keys
 bump/synth.py           drum sounds
 bump/sequencer.py       grid to audio
 bump/synthkeys.py       80s synth sounds
-bump/ui_synth.py        synth piano roll
+bump/ui_synth.py        80s keyboard section
+bump/keyboard_component.py  keyboard <-> app link
+bump/keyboard/index.html    the playable keyboard
 bump/presets.py         starter beats
 bump/audio_io.py        WAV read/write
 bump/mixer.py           vocal + beat mix

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  * { box-sizing: border-box; -webkit-user-select: none;
+      user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif;
+         color: #f5f7fa; background: transparent; }
+  .wrap { background: #161b24; border: 1px solid #2c3546;
+          border-radius: 12px; padding: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px;
+         align-items: center; margin-bottom: 8px; }
+  button { background: #1f2633; color: #fff; border: 1px solid #3a4558;
+           border-radius: 9px; padding: 8px 10px; font-size: 14px;
+           font-weight: 600; touch-action: manipulation; }
+  button.on { border-color: #7dd3fc; color: #7dd3fc; }
+  button.go { background: #7dd3fc; color: #0f1218; border-color: #7dd3fc; }
+  .seg button { border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 9px 0 0 9px; }
+  .seg button:last-child { border-radius: 0 9px 9px 0; }
+  .seg { display: flex; }
+  .label { color: #9aa4b2; font-size: 13px; }
+  .steps { display: grid; grid-template-columns: repeat(16, 1fr);
+           gap: 2px; margin-bottom: 8px; }
+  .cell { height: 18px; border-radius: 3px; background: #232b39;
+          font-size: 10px; text-align: center; line-height: 18px;
+          color: #0f1218; }
+  .cell.beat { background: #2c3546; }
+  .cell.has { background: #7dd3fc; }
+  .cell.now { outline: 2px solid #ffffff; }
+  .keys { position: relative; height: 150px; touch-action: none; }
+  .white { position: absolute; top: 0; height: 150px;
+           background: #f5f7fa; border: 1px solid #0f1218;
+           border-radius: 0 0 6px 6px; }
+  .black { position: absolute; top: 0; height: 92px; z-index: 2;
+           background: #0f1218; border: 1px solid #3a4558;
+           border-radius: 0 0 5px 5px; }
+  .white.down { background: #7dd3fc; }
+  .black.down { background: #38bdf8; }
+  .name { position: absolute; bottom: 4px; width: 100%;
+          text-align: center; font-size: 10px; color: #5b6576; }
+  .msg { color: #7dd3fc; font-size: 13px; min-height: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="row">
+    <button id="beatBtn">▶ Beat</button>
+    <div class="seg" id="modes">
+      <button data-m="jam" class="on">Jam</button>
+      <button data-m="live">Record live</button>
+      <button data-m="step">Step</button>
+    </div>
+  </div>
+  <div class="row">
+    <span class="label">Octave</span>
+    <button id="octDown">−</button>
+    <span id="octLabel" class="label">C3</span>
+    <button id="octUp">+</button>
+    <span id="stepInfo" class="label"></span>
+    <button id="restBtn" style="display:none">Rest</button>
+    <button id="undoBtn">Undo</button>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="keys" id="keys"></div>
+  <div class="row" style="margin-top:8px">
+    <button id="clearBtn">Clear</button>
+    <button id="sendBtn" class="go">✓ Send to beat</button>
+    <span class="msg" id="msg"></span>
+  </div>
+</div>
+<script>
+"use strict";
+// ---- Streamlit component protocol (no build step) ----
+function toST(type, data) {
+  window.parent.postMessage(
+    Object.assign({ isStreamlitMessage: true, type: type }, data), "*");
+}
+function setHeight() {
+  toST("streamlit:setFrameHeight",
+       { height: document.documentElement.scrollHeight + 4 });
+}
+
+// ---- state ----
+var args = { bpm: 120, sound: "80s Saw Lead", notes: [],
+             beat: "", length: 2 };
+var mode = "jam", octave = 3, stepPos = 0;
+var notes = [];          // [[midi, step], ...]
+var undoStack = [];        // for undo
+var ctx = null, beatBuf = null, beatSrc = null, beatStart = 0;
+var lastBeat = null;
+var NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+
+function stepLen() { return 60 / args.bpm / 4; }
+
+function audio() {
+  if (!ctx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+  }
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+
+// ---- 80s synth voices (Web Audio) ----
+function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+function voice(midi) {
+  var c = audio(), t = c.currentTime, f = hz(midi);
+  var out = c.createGain(); out.gain.value = 0;
+  var filt = c.createBiquadFilter(); filt.type = "lowpass";
+  filt.connect(out); out.connect(c.destination);
+  var oscs = [], s = args.sound, atk = 0.005, peak = 0.22;
+  function osc(type, freq, det, g) {
+    var o = c.createOscillator(); o.type = type;
+    o.frequency.value = freq; o.detune.value = det || 0;
+    var og = c.createGain(); og.gain.value = g;
+    o.connect(og); og.connect(filt); o.start(t); oscs.push(o);
+    return o;
+  }
+  if (s === "Square Lead") {
+    osc("square", f, 0, 0.5); filt.frequency.value = 3000;
+  } else if (s === "Brass Stab") {
+    osc("sawtooth", f, -6, 0.5); osc("sawtooth", f, 6, 0.5);
+    filt.frequency.setValueAtTime(700, t);
+    filt.frequency.linearRampToValueAtTime(3200, t + 0.06);
+    filt.frequency.linearRampToValueAtTime(1400, t + 0.4);
+    atk = 0.02;
+  } else if (s === "Soft Pad") {
+    osc("sawtooth", f, -9, 0.3); osc("sawtooth", f, 9, 0.3);
+    osc("sawtooth", f, 0, 0.3); osc("sawtooth", f * 2, 3, 0.12);
+    filt.frequency.value = 1500; atk = 0.25; peak = 0.18;
+  } else if (s === "Synth Bass") {
+    osc("sawtooth", f / 2, 0, 0.6); osc("square", f / 2, 0, 0.3);
+    filt.frequency.value = 900; peak = 0.3;
+  } else if (s === "Bell Keys") {
+    osc("sine", f, 0, 0.7);
+    var o2 = osc("sine", f * 2.76, 0, 0.35);
+    filt.frequency.value = 8000;
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(peak, t + 0.003);
+    out.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
+    return { oscs: oscs, out: out, bell: true };
+  } else { // 80s Saw Lead
+    osc("sawtooth", f, -8, 0.34); osc("sawtooth", f, 8, 0.34);
+    osc("sawtooth", f, 0, 0.34); filt.frequency.value = 2400;
+  }
+  out.gain.setValueAtTime(0, t);
+  out.gain.linearRampToValueAtTime(peak, t + atk);
+  return { oscs: oscs, out: out };
+}
+
+function release(v) {
+  if (!v) return;
+  var t = ctx.currentTime, rel = v.bell ? 0.05 : 0.12;
+  if (!v.bell) {
+    v.out.gain.cancelScheduledValues(t);
+    v.out.gain.setValueAtTime(v.out.gain.value, t);
+    v.out.gain.linearRampToValueAtTime(0, t + rel);
+  }
+  var stopAt = v.bell ? t + 1.7 : t + rel + 0.02;
+  v.oscs.forEach(function (o) { o.stop(stopAt); });
+}
+
+// ---- beat loop ----
+function b64ToBuf(b64) {
+  var bin = atob(b64), n = bin.length, a = new Uint8Array(n);
+  for (var i = 0; i < n; i++) a[i] = bin.charCodeAt(i);
+  return a.buffer;
+}
+function loadBeat(cb) {
+  if (!args.beat) { cb(false); return; }
+  if (beatBuf && lastBeat === args.beat) { cb(true); return; }
+  var c = audio();
+  c.decodeAudioData(b64ToBuf(args.beat), function (buf) {
+    beatBuf = buf; lastBeat = args.beat; cb(true);
+  }, function () { cb(false); });
+}
+function startBeat() {
+  loadBeat(function (ok) {
+    if (!ok) { stopBeat(); say("Make a beat first."); return; }
+    stopBeat();
+    var c = audio();
+    beatSrc = c.createBufferSource();
+    beatSrc.buffer = beatBuf; beatSrc.loop = true;
+    beatSrc.connect(c.destination);
+    beatStart = c.currentTime + 0.05;
+    beatSrc.start(beatStart);
+    $("beatBtn").textContent = "■ Stop"; $("beatBtn").className = "on";
+    tick();
+  });
+}
+function stopBeat() {
+  if (beatSrc) { try { beatSrc.stop(); } catch (e) {} beatSrc = null; }
+  $("beatBtn").textContent = "▶ Beat"; $("beatBtn").className = "";
+  drawSteps();
+}
+function liveStep() {
+  if (!beatSrc) return -1;
+  var t = audio().currentTime - beatStart;
+  var s = Math.round(t / stepLen());
+  return ((s % 16) + 16) % 16;
+}
+function tick() {
+  if (!beatSrc) return;
+  drawSteps(); requestAnimationFrame(tick);
+}
+
+// ---- notes ----
+function addNote(midi, step) {
+  undoStack.push(notes.slice());
+  for (var i = 0; i < notes.length; i++) {
+    if (notes[i][0] === midi && notes[i][1] === step) return;
+  }
+  notes.push([midi, step]);
+  drawSteps();
+}
+function say(t) {
+  $("msg").textContent = t;
+  if (t) setTimeout(function () {
+    if ($("msg").textContent === t) $("msg").textContent = "";
+  }, 2500);
+}
+
+// ---- keyboard drawing + touch ----
+var held = {};   // pointerId -> {midi, v, el}
+function buildKeys() {
+  var box = $("keys"); box.innerHTML = "";
+  var whites = [0, 2, 4, 5, 7, 9, 11], blackAfter = [0, 2, 5, 7, 9];
+  var W = box.clientWidth || 340, nW = 15, kw = W / nW;
+  var base = 12 * (octave + 1), i = 0;
+  for (var o = 0; o < 2; o++) {
+    whites.forEach(function (n) {
+      addKey(box, base + 12 * o + n, "white", i * kw, kw,
+             n === 0 ? NAMES[0] + (octave + o) : "");
+      i++;
+    });
+  }
+  addKey(box, base + 24, "white", i * kw, kw, "C" + (octave + 2));
+  i = 0;
+  for (o = 0; o < 2; o++) {
+    whites.forEach(function (n) {
+      if (blackAfter.indexOf(n) >= 0) {
+        addKey(box, base + 12 * o + n + 1, "black",
+               (i + 1) * kw - kw * 0.32, kw * 0.64, "");
+      }
+      i++;
+    });
+  }
+  $("octLabel").textContent = "C" + octave;
+}
+function addKey(box, midi, cls, left, w, name) {
+  var d = document.createElement("div");
+  d.className = cls; d.style.left = left + "px";
+  d.style.width = w + "px"; d.dataset.midi = midi;
+  if (name) {
+    var s = document.createElement("div");
+    s.className = "name"; s.textContent = name; d.appendChild(s);
+  }
+  box.appendChild(d);
+}
+function keyAt(x, y) {
+  var el = document.elementFromPoint(x, y);
+  while (el && !el.dataset.midi) el = el.parentElement;
+  return el;
+}
+function press(id, el) {
+  var midi = +el.dataset.midi;
+  el.classList.add("down");
+  held[id] = { midi: midi, v: voice(midi), el: el };
+  if (mode === "live") {
+    var s = liveStep();
+    if (s < 0) say("Tap ▶ Beat first to record live.");
+    else addNote(midi, s);
+  } else if (mode === "step") {
+    addNote(midi, stepPos);
+  }
+}
+function lift(id) {
+  var h = held[id]; if (!h) return;
+  h.el.classList.remove("down"); release(h.v);
+  delete held[id];
+  if (mode === "step") {
+    var still = Object.keys(held).length;
+    if (!still) { stepPos = (stepPos + 1) % 16; drawSteps(); }
+  }
+}
+function wireKeys() {
+  var box = $("keys");
+  box.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    var el = keyAt(e.clientX, e.clientY);
+    if (el) press(e.pointerId, el);
+  });
+  box.addEventListener("pointermove", function (e) {
+    var h = held[e.pointerId]; if (!h) return;
+    var el = keyAt(e.clientX, e.clientY);
+    if (el && el !== h.el) { lift(e.pointerId); press(e.pointerId, el); }
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+    box.addEventListener(ev, function (e) { lift(e.pointerId); });
+  });
+}
+
+// ---- step strip ----
+function drawSteps() {
+  var box = $("steps"), counts = new Array(16).fill(0);
+  notes.forEach(function (n) { counts[n[1]]++; });
+  var now = mode === "step" ? stepPos : liveStep();
+  box.innerHTML = "";
+  for (var i = 0; i < 16; i++) {
+    var c = document.createElement("div");
+    c.className = "cell" + (i % 4 === 0 ? " beat" : "")
+      + (counts[i] ? " has" : "") + (i === now ? " now" : "");
+    c.textContent = counts[i] > 1 ? counts[i] : "";
+    box.appendChild(c);
+  }
+  $("stepInfo").textContent = mode === "step"
+    ? "Step " + (stepPos + 1) + "/16" : "";
+  $("restBtn").style.display = mode === "step" ? "" : "none";
+}
+
+function $(id) { return document.getElementById(id); }
+
+function wireButtons() {
+  $("beatBtn").onclick = function () {
+    if (beatSrc) stopBeat(); else startBeat();
+  };
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#modes button"), function (b) {
+      b.onclick = function () {
+        mode = b.dataset.m;
+        document.querySelectorAll("#modes button").forEach(
+          function (x) { x.className = x === b ? "on" : ""; });
+        if (mode === "step") stepPos = 0;
+        if (mode === "live" && !beatSrc) startBeat();
+        drawSteps(); setHeight();
+      };
+    });
+  $("octDown").onclick = function () {
+    if (octave > 1) { octave--; buildKeys(); }
+  };
+  $("octUp").onclick = function () {
+    if (octave < 6) { octave++; buildKeys(); }
+  };
+  $("restBtn").onclick = function () {
+    stepPos = (stepPos + 1) % 16; drawSteps();
+  };
+  $("undoBtn").onclick = function () {
+    if (undoStack.length) { notes = undoStack.pop(); drawSteps(); }
+    if (mode === "step" && stepPos > 0) { stepPos--; drawSteps(); }
+  };
+  $("clearBtn").onclick = function () {
+    undoStack.push(notes.slice()); notes = []; stepPos = 0; drawSteps();
+  };
+  $("sendBtn").onclick = function () {
+    toST("streamlit:setComponentValue", {
+      value: { notes: notes, nonce: Date.now() }, dataType: "json" });
+    say("Sent! It's in your beat now.");
+  };
+}
+
+window.addEventListener("message", function (e) {
+  var d = e.data;
+  if (!d || d.type !== "streamlit:render") return;
+  var a = d.args || {};
+  var first = !window.__got;
+  window.__got = true;
+  args.bpm = a.bpm || 120;
+  args.sound = a.sound || args.sound;
+  args.beat = a.beat || "";
+  if (first || a.rev !== window.__rev) {
+    notes = (a.notes || []).map(function (n) { return [n[0], n[1]]; });
+    undoStack = []; stepPos = 0;
+  }
+  window.__rev = a.rev;
+  if (first) { octave = a.octave || 3; buildKeys(); }
+  if (beatSrc && lastBeat !== args.beat) startBeat();
+  drawSteps(); setHeight();
+});
+var lastW = 0;
+window.addEventListener("resize", function () {
+  // only rebuild keys when the width really changes
+  var w = $("keys").clientWidth;
+  if (Math.abs(w - lastW) > 2) { lastW = w; buildKeys(); }
+});
+
+wireButtons(); wireKeys(); buildKeys(); drawSteps();
+lastW = $("keys").clientWidth;
+toST("streamlit:componentReady", { apiVersion: 1 });
+setHeight();
+</script>
+</body>
+</html>
