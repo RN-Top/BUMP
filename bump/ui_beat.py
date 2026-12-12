@@ -2,6 +2,7 @@
 import streamlit as st
 
 from . import sequencer as seq
+from . import ui_synth
 from .audio_io import to_wav
 from .presets import PRESETS
 
@@ -21,6 +22,7 @@ def _load(name):
             p["steps"].get(t, [])
         )
     st.session_state["bpm"] = p["bpm"]
+    ui_synth.load_preset(p)
 
 
 def _load_selected():
@@ -28,6 +30,7 @@ def _load_selected():
 
 
 def _init():
+    ui_synth.init()
     if "grid_ready" not in st.session_state:
         _load("Dirty South")
         st.session_state["grid_ready"] = True
@@ -41,9 +44,10 @@ def _init():
 
 
 @st.cache_data(max_entries=24, show_spinner=False)
-def _build(pattern, bpm, bars, swing, levels, note, decay):
+def _build(pattern, bpm, bars, swing, levels, note, decay,
+           keys=None):
     beat = seq.render(pattern, bpm, bars, swing,
-                      levels, note, decay)
+                      levels, note, decay, keys)
     return beat, to_wav(beat)
 
 
@@ -68,6 +72,8 @@ def render():
         st.pills(t, STEPS, selection_mode="multi",
                  key=f"grid_{t}")
 
+    ui_synth.render()
+
     with st.expander("Mixer"):
         for t in seq.TRACKS:
             st.slider(t, 0.0, 1.5, step=0.05, key=f"lvl_{t}")
@@ -79,7 +85,7 @@ def render():
     }
     levels = {t: st.session_state[f"lvl_{t}"]
               for t in seq.TRACKS}
-    beat, wav = _build(
+    args = (
         pattern,
         st.session_state["bpm"],
         st.session_state["bars"],
@@ -87,16 +93,10 @@ def render():
         levels,
         st.session_state["note"],
         st.session_state["decay"],
+        ui_synth.part(),
     )
-    st.session_state["beat_args"] = (
-        pattern,
-        st.session_state["bpm"],
-        st.session_state["bars"],
-        st.session_state["swing"],
-        levels,
-        st.session_state["note"],
-        st.session_state["decay"],
-    )
+    beat, wav = _build(*args)
+    st.session_state["beat_args"] = args
     st.session_state["beat"] = beat
     st.session_state["beat_wav"] = wav
 

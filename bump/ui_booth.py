@@ -3,7 +3,7 @@ import hashlib
 
 import streamlit as st
 
-from . import lyric_sheet
+from . import lyric_sheet, ui_vocal_fx, vocal_fx
 from . import sequencer as seq
 from .audio_io import SR, db_gain, read_wav
 from .audio_io import resample, to_wav
@@ -19,14 +19,15 @@ def _take_to_array(data):
 
 
 @st.cache_data(max_entries=8, show_spinner=False)
-def _guide(pattern, bpm, bars, swing, levels, note, decay):
+def _guide(pattern, bpm, bars, swing, levels, note, decay,
+           keys=None):
     """Quiet guide beat: no 808 or open hat, so less
     low end leaks from the speaker into the mic."""
     lv = dict(levels)
     lv["808"] = 0.0
     lv["Open Hat"] = 0.0
     beat = seq.render(pattern, bpm, bars, swing,
-                      lv, note, decay)
+                      lv, note, decay, keys)
     return to_wav(beat * db_gain(-10.0))
 
 
@@ -53,6 +54,7 @@ def _record():
             st.session_state["take_tag"] = tag
             st.session_state.pop("converted", None)
             st.session_state.pop("mix_wav", None)
+            st.session_state.pop("fx_preview", None)
             st.session_state["take_wav"] = data
             st.session_state["take_from"] = "mic"
     elif st.session_state.get("take_from") == "mic":
@@ -85,15 +87,23 @@ def _mix_panel(mode):
 
     take = st.session_state.get("take_wav")
     beat = st.session_state.get("beat")
-    ready = take is not None and beat is not None
+    vocal = None
+    try:
+        if src == "My cloned voice":
+            vocal = st.session_state["converted"]
+        elif take is not None:
+            vocal = _take_to_array(take)
+    except Exception as e:
+        st.error(f"Could not read the take: {e}")
+    if vocal is not None and use_gate:
+        vocal = gate(vocal)
+    ui_vocal_fx.render(vocal)
+
+    ready = vocal is not None and beat is not None
     if st.button("Mix it", disabled=not ready):
         try:
-            if src == "My cloned voice":
-                vocal = st.session_state["converted"]
-            else:
-                vocal = _take_to_array(take)
-            if use_gate:
-                vocal = gate(vocal)
+            vocal = vocal_fx.apply(vocal,
+                                   ui_vocal_fx.settings())
             out = mix(beat, vocal,
                       st.session_state["vocal_db"],
                       st.session_state["beat_db"],

@@ -1,7 +1,7 @@
 """Turns the 16-step grid into one loopable beat."""
 import numpy as np
 
-from . import synth
+from . import synth, synthkeys
 from .audio_io import SR, normalize
 
 TRACKS = ["808", "Kick", "Snare", "Clap", "Hat", "Open Hat"]
@@ -47,10 +47,23 @@ def _hits(steps, bars, sl, swing):
     return sorted(out)
 
 
+def _add_keys(out, keys, bars, sl, swing):
+    """keys: (sound, ((midi, steps), ...), length, level)."""
+    sound, notes, length, level = keys
+    if not notes or level <= 0:
+        return
+    secs = round(length * sl, 4)
+    for midi, steps in notes:
+        snd = synthkeys.tone(midi, secs, sound) * level
+        for pos in _hits(sorted(steps), bars, sl, swing):
+            out[pos: pos + len(snd)] += snd[: len(out) - pos]
+
+
 def render(pattern, bpm=140, bars=2, swing=0.0,
-           levels=None, note="F1", decay=1.2):
+           levels=None, note="F1", decay=1.2, keys=None):
     """pattern: {track: [0-based steps]}. Returns floats.
 
+    keys: optional 80s synth part (see _add_keys).
     The sound that rings past the end is folded back
     onto the start, so the beat loops with no gap.
     """
@@ -59,7 +72,11 @@ def render(pattern, bpm=140, bars=2, swing=0.0,
     sl = step_len(bpm)
     total = int(round(16 * bars * sl * SR))
     extra = max(len(s) for s in sounds.values()) + 1
+    if keys:
+        extra = max(extra, int(keys[2] * sl * SR) + 2)
     out = np.zeros(total + extra)
+    if keys:
+        _add_keys(out, keys, bars, sl, swing)
 
     for name in TRACKS:
         steps = sorted(set(pattern.get(name, [])))

@@ -11,6 +11,51 @@ REPEAT = re.compile(
     r"^\s*\(?\s*(repeat\s*)?x\s*(\d{1,2})\s*\)?\s*$",
     re.IGNORECASE)
 
+# Each part gets its own production notes, so the
+# song has real sections instead of one loop.
+PART_STYLES = [
+    ("final", ["biggest final chorus", "extra layers",
+               "maximum energy", "soaring vocals"],
+     ["sparse", "quiet"]),
+    ("intro", ["sparse atmospheric intro", "slow build",
+               "minimal drums", "soft"],
+     ["full drums", "loud", "busy"]),
+    ("outro", ["outro", "fading out", "sparse ending",
+               "drums thin out"],
+     ["full drums", "big chorus"]),
+    ("bridge", ["breakdown bridge", "drums drop out",
+                "new chord change", "different texture",
+                "tension and release"],
+     ["same groove as verse"]),
+    ("pre", ["pre-chorus", "rising tension", "building"],
+     ["full chorus energy"]),
+    ("hook", ["big full chorus", "full drums and bass",
+              "layered vocals", "high energy"],
+     ["sparse", "minimal"]),
+    ("chorus", ["big full chorus", "full drums and bass",
+                "layered vocals", "high energy"],
+     ["sparse", "minimal"]),
+    ("refrain", ["catchy refrain", "full energy"],
+     ["sparse"]),
+    ("verse", ["stripped back verse", "space for vocals",
+               "lighter drums", "groove"],
+     ["huge chorus energy", "wall of sound"]),
+]
+# How strongly your beat guides each kind of part
+BEAT_STRENGTH = {"intro": "low", "bridge": "low",
+                 "outro": "low"}
+LEVELS = ["low", "medium", "high", "xhigh"]
+
+
+def part_styles(name):
+    """(positive, negative) notes for a part name."""
+    low = name.lower()
+    for word, pos, neg in PART_STYLES:
+        if word in low:
+            return pos, neg
+    return [], []
+
+
 # Parts the hook should not land right after
 NO_HOOK_AFTER = ("intro", "outro", "pre", "hook",
                  "chorus", "refrain")
@@ -126,11 +171,12 @@ def build(style_text, lyrics, bpm=90, vocal_text="",
     singer sounds the same the whole way through.
     """
     vox = styles(vocal_text, 0) if vocal_text.strip() else []
-    pos = (vox + styles(style_text, bpm))[:50]
-    rest = (vox + styles(style_text, bpm)[:6])[:50]
+    base = styles(style_text, bpm)
     chunks = []
     total = 0
     for name, body in arrange(lyrics, exact):
+        p_pos, p_neg = part_styles(name)
+        pos = (p_pos + vox + base)[:50]
         for label, part in _split_long(name, body):
             ms = _duration(part, bpm)
             if len(chunks) >= MAX_CHUNKS:
@@ -140,9 +186,8 @@ def build(style_text, lyrics, bpm=90, vocal_text="",
             chunks.append({
                 "text": f"[{label}]\n{part}",
                 "duration_ms": ms,
-                "positive_styles": pos if not chunks
-                else rest,
-                "negative_styles": [],
+                "positive_styles": pos,
+                "negative_styles": list(p_neg),
                 "context_adherence": "high",
             })
             total += ms
@@ -164,6 +209,11 @@ def add_beat(plan, song_id, beat_ms, strength="medium"):
     ref = {"song_id": song_id,
            "range": {"start_ms": 0, "end_ms": end}}
     for c in plan["chunks"]:
+        name = c["text"].split("\n", 1)[0].lower()
+        level = strength
+        for word, soft in BEAT_STRENGTH.items():
+            if word in name:
+                level = min(soft, strength, key=LEVELS.index)
         c["conditioning_ref"] = ref
-        c["condition_strength"] = strength
+        c["condition_strength"] = level
     return plan

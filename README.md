@@ -23,7 +23,10 @@ ElevenLabs cloud.
     you create, and you can keep your exact order.
 
   Tap **Create song** and ElevenLabs Music sings your
-  lyrics in that vocal sound. Optional extras:
+  lyrics in that vocal sound. Each part gets its own
+  production (sparse intro, stripped-back verses, big
+  hooks, a breakdown bridge, a biggest final hook), so
+  it sounds like a real song, not one loop. Optional extras:
   - *Build it around my beat* uses the beat you made.
   - *Sing it in my voice* takes the sung vocal out,
     turns it into your saved voice and mixes it back.
@@ -31,7 +34,10 @@ ElevenLabs cloud.
   Claude can also help write lyrics.
 - **Beat** – 16-step grid for 808, Kick, Snare, Clap,
   Hat and Open Hat. BPM, bars, swing, 808 note and
-  length, a mixer and presets. Loops seamlessly and
+  length, a mixer and presets (incl. 80s Synthwave).
+  **80s Synth keys**: a little piano roll (8 notes in
+  your key and scale) with Saw Lead, Square Lead,
+  Brass Stab, Soft Pad, Synth Bass and Bell Keys. Loops seamlessly and
   downloads as WAV.
 - **Voice** – learn your voice (record samples with
   nothing playing out loud, with your lyrics, a
@@ -41,7 +47,10 @@ ElevenLabs cloud.
 - **Booth** – record yourself over your beat with the
   lyric sheet on screen. Headphones give the cleanest
   take; phone speaker mode works but sounds muddier.
-  Mix and download.
+  **Vocal effects**: reverb, echo, doubles, octave-up
+  and harmony layers, pitch, glitch, breathy air,
+  lo-fi and stutter, with presets like Ethereal,
+  Angel choir and Glitch robot. Mix and download.
 - **Saved** – save everything as one `.bump7s.zip`
   file and open it again later.
 
@@ -57,9 +66,13 @@ bump/theme.py           studio look
 bump/keys.py            API keys
 bump/synth.py           drum sounds
 bump/sequencer.py       grid to audio
+bump/synthkeys.py       80s synth sounds
+bump/ui_synth.py        synth piano roll
 bump/presets.py         starter beats
 bump/audio_io.py        WAV read/write
 bump/mixer.py           vocal + beat mix
+bump/vocal_fx.py        vocal effects
+bump/ui_vocal_fx.py     vocal effects panel
 bump/ai_writer.py       blueprint + Claude
 bump/voice.py           ElevenLabs calls
 bump/songs.py           save/open song files

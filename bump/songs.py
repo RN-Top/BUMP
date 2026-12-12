@@ -25,6 +25,9 @@ def state_keys():
     keys += SETTINGS
     keys += [f"grid_{t}" for t in TRACKS]
     keys += [f"lvl_{t}" for t in TRACKS]
+    keys += ["synth_sound", "synth_root", "synth_scale",
+             "synth_oct", "synth_len", "lvl_Synth"]
+    keys += [f"synth_row_{i}" for i in range(8)]
     return keys
 
 
