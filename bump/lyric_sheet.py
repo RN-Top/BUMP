@@ -5,6 +5,8 @@ import streamlit as st
 
 from . import lyrics_parse
 
+SHEET_HEIGHT = 380
+
 SIZES = {"Small": 1.0, "Medium": 1.25,
          "Large": 1.5, "Huge": 1.9}
 
@@ -42,7 +44,10 @@ def show(parts, prefix="sheet"):
         parts = [p for p in parts if p[0] == pick]
     rem = SIZES[size]
     page = "".join(_block(n, t, rem) for n, t in parts)
-    st.markdown(page, unsafe_allow_html=True)
+    # Own scroll box, so the record button above it
+    # stays on screen while you scroll the words.
+    with st.container(height=SHEET_HEIGHT, border=True):
+        st.markdown(page, unsafe_allow_html=True)
 
 
 def sections():

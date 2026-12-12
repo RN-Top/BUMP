@@ -134,9 +134,11 @@ def render():
     else:
         st.caption("Headphones give the cleanest take. "
                    "You hear the full beat while you record.")
-    st.caption("Press play, then tap the mic. If your take "
-               "drifts, line it up with Offset below.")
+    st.caption("Press play, tap the mic, then read the "
+               "lyrics right below it. They scroll in "
+               "their own box. If your take drifts, line "
+               "it up with Offset in the mix.")
     _beat_player(mode)
-    lyric_sheet.render()
     _record()
+    lyric_sheet.render()
     _mix_panel(mode)
