@@ -11,13 +11,13 @@ from bump import ui_create, ui_songs, ui_voice
 st.set_page_config(page_title="BUMP7s", page_icon="🎛️",
                    layout="centered")
 theme.apply()
+keys.sidebar()
 
 st.markdown('<div class="bump-title">BUMP7s</div>',
             unsafe_allow_html=True)
 st.markdown('<div class="bump-sub">Your lyrics · AI vocals · '
             'your beat · your voice</div>',
             unsafe_allow_html=True)
-keys.panel()
 
 tabs = st.tabs(["Song", "Beat", "Voice", "Booth",
                "Saved"])
