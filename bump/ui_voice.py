@@ -43,9 +43,11 @@ def _teach(key):
     st.caption("Quiet room, phone about a hand's width "
                "from your mouth. Aim for 1 to 2 minutes "
                "total: talk, rap and sing a little.")
-    voice_script.render()
+    st.caption("Tap a sample's mic, then read from the "
+               "box right below.")
     for i, k in enumerate(SAMPLE_KEYS, 1):
         st.audio_input(f"Sample {i}", key=k)
+    voice_script.render()
     st.file_uploader("Or upload samples",
                      type=["wav", "mp3", "m4a"],
                      accept_multiple_files=True,
