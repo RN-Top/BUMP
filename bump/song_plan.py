@@ -247,6 +247,10 @@ def _fit(chunks, total):
     for c in chunks:
         c["duration_ms"] = max(MIN_PART_MS,
                                int(c["duration_ms"] * k))
+    over = sum(c["duration_ms"] for c in chunks) - MAX_TOTAL_MS
+    if over > 0:
+        longest = max(chunks, key=lambda c: c["duration_ms"])
+        longest["duration_ms"] -= over
     return sum(c["duration_ms"] for c in chunks)
 
 
