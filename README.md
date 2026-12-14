@@ -31,18 +31,22 @@ ElevenLabs cloud.
   - *Sing it in my voice* takes the sung vocal out,
     turns it into your saved voice and mixes it back.
 
-  Claude can also help write lyrics.
+  **Lyrics formatting:** sections can be written as
+  `[Verse 1]`, `**[Verse 1]**`, `### Verse 1`,
+  `Chorus:` or `Verse 2 (Her)`. `#` title lines and
+  long notes in parentheses (like BPM or instrument
+  notes) are not sung; short ad-libs like `(yeah)`
+  are. Long lines wrap automatically. Each line gets
+  enough time for its words, and songs over 5 minutes
+  shrink evenly instead of losing the ending.
+
+  **Write with Claude:** room for a whole song (about
+  3,000 words); if it runs long it keeps going
+  automatically, and the text wraps on phones.
 - **Beat** – 16-step grid for 808, Kick, Snare, Clap,
   Hat and Open Hat. BPM, bars, swing, 808 note and
   length, a mixer and presets (incl. 80s Synthwave).
-  **80s Keyboard**: a real piano keyboard you tap
-  and play (2 octaves, 6 sounds: Saw Lead, Square
-  Lead, Brass Stab, Soft Pad, Synth Bass, Bell Keys).
-  *Jam* just plays, *Record live* records over the
-  looping beat (notes snap to the grid), *Step* puts
-  one note per step like an old Casio. *Send to beat*
-  adds your notes to the beat. A note grid is there
-  for fine-tuning.
+  Plus the **SYNTH-80 keyboard** (see below).
 - **Voice** – learn your voice (record samples with
   nothing playing out loud, with your lyrics, a
   practice script or your own text on screen to
@@ -57,6 +61,41 @@ ElevenLabs cloud.
   Angel choir and Glitch robot. Mix and download.
 - **Saved** – save everything as one `.bump7s.zip`
   file and open it again later.
+
+## SYNTH-80 keyboard (Beat tab)
+
+![BUMP7s SYNTH-80 keyboard](docs/keyboard.png)
+
+A playable 80s-style synth that looks like real
+hardware: wood end cheeks, a rainbow stripe, a green
+LCD, hardware buttons with red LEDs, a row of LED
+step lights and 3D keys that press down. You hear
+each note the instant you touch it (Web Audio, in
+your browser).
+
+- **Keys:** 2 octaves, white and black keys, play
+  chords with more than one finger, slide across
+  keys. **Oct − / +** moves the octave.
+- **Sounds:** 80s Saw Lead, Square Lead, Brass Stab,
+  Soft Pad, Synth Bass, Bell Keys (pick above the
+  keyboard).
+- **LCD:** shows the sound, mode, BPM and how many
+  notes you've played.
+- **Modes:**
+  - **Jam** – just play.
+  - **Rec live** – your beat loops and the notes you
+    play snap onto its 16 steps.
+  - **Step** – one key per step, like an old Casio.
+    **Rest** skips a step, **Undo** takes one back.
+- **LED step lights:** red = steps with notes,
+  yellow = where you are.
+- **Send to beat** puts your notes into the beat, so
+  they play in the beat player, the WAV download,
+  the Booth and songs built around your beat.
+- **Clear** empties the keyboard. Note length and
+  the keyboard's level in the beat are set below it.
+- **Note grid (fine-tune):** a step grid in your key
+  and scale for editing notes by hand.
 
 ## Files
 
@@ -74,6 +113,7 @@ bump/synthkeys.py       80s synth sounds
 bump/ui_synth.py        80s keyboard section
 bump/keyboard_component.py  keyboard <-> app link
 bump/keyboard/index.html    the playable keyboard
+docs/keyboard.png       keyboard screenshot
 bump/presets.py         starter beats
 bump/audio_io.py        WAV read/write
 bump/mixer.py           vocal + beat mix
