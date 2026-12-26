@@ -34,13 +34,13 @@ def compose(key, plan):
     return r.content
 
 
-def upload(key, wav_bytes):
+def upload(key, data, name="beat.wav", mime="audio/wav"):
     """Uploads your beat so songs can follow it.
     Returns song_id."""
     r = requests.post(
         f"{BASE}/music/upload",
         headers={"xi-api-key": key},
-        files={"file": ("beat.wav", wav_bytes, "audio/wav")},
+        files={"file": (name, data, mime)},
         timeout=300,
     )
     _check(r, "Beat upload")
