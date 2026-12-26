@@ -263,17 +263,40 @@ def order(plan):
     return out
 
 
-def add_beat(plan, song_id, beat_ms, strength="medium"):
-    """Makes every part follow your uploaded beat."""
-    end = max(50, min(int(beat_ms), 30000))
-    ref = {"song_id": song_id,
-           "range": {"start_ms": 0, "end_ms": end}}
+REF_MAX_MS = 30000   # ElevenLabs: up to 30 s per reference
+REF_MIN_MS = 3000
+
+
+def beat_windows(plan, beat_ms):
+    """For each part, the stretch of your beat that
+    plays at that point in the song (looping if the
+    song is longer), so the WHOLE beat gets used."""
+    beat_ms = max(int(beat_ms), REF_MIN_MS)
+    out, t = [], 0
     for c in plan["chunks"]:
+        start = t % beat_ms
+        length = min(c["duration_ms"], REF_MAX_MS)
+        end = min(start + length, beat_ms)
+        if end - start < REF_MIN_MS:
+            start, end = 0, min(length, beat_ms)
+        out.append((start, end))
+        t += c["duration_ms"]
+    return out
+
+
+def add_beat(plan, song_id, beat_ms, strength="medium"):
+    """Makes every part follow its own part of your
+    uploaded beat."""
+    wins = beat_windows(plan, beat_ms)
+    for c, (start, end) in zip(plan["chunks"], wins):
         name = c["text"].split("\n", 1)[0].lower()
         level = strength
         for word, soft in BEAT_STRENGTH.items():
             if word in name:
                 level = min(soft, strength, key=LEVELS.index)
-        c["conditioning_ref"] = ref
+        c["conditioning_ref"] = {
+            "song_id": song_id,
+            "range": {"start_ms": int(start),
+                      "end_ms": int(end)}}
         c["condition_strength"] = level
     return plan

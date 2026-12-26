@@ -27,7 +27,15 @@ ElevenLabs cloud.
   production (sparse intro, stripped-back verses, big
   hooks, a breakdown bridge, a biggest final hook), so
   it sounds like a real song, not one loop. Optional extras:
-  - *Build it around my beat* uses the beat you made.
+  - *Build it around my beat* uses your whole beat
+    (made or uploaded): each part of the song follows
+    the matching stretch of your beat (up to 30 s per
+    part, an ElevenLabs limit), looping if the song is
+    longer.
+  - *Use my exact beat as the music*: the AI's vocals
+    are split out and laid over your full beat, so the
+    music is your beat start to finish (extra credits
+    for splitting).
   - *Sing it in my voice* takes the sung vocal out,
     turns it into your saved voice and mixes it back.
 
