@@ -32,6 +32,13 @@ def _guide(pattern, bpm, bars, swing, levels, note, decay,
 
 
 def _beat_player(mode):
+    if mode == SPEAKER and st.session_state.get(
+            "beat_is_upload"):
+        st.caption("Your uploaded beat. Keep the phone "
+                   "volume low.")
+        st.audio(st.session_state["beat_wav"],
+                 format="audio/wav", loop=True)
+        return
     if mode == SPEAKER:
         args = st.session_state.get("beat_args")
         if args:

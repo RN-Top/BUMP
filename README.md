@@ -47,6 +47,11 @@ ElevenLabs cloud.
   Hat and Open Hat. BPM, bars, swing, 808 note and
   length, a mixer and presets (incl. 80s Synthwave).
   Plus the **SYNTH-80 keyboard** (see below).
+  **Upload your own beat** (WAV, MP3, M4A, AAC, OGG,
+  FLAC, up to 6 minutes): it replaces the grid beat
+  everywhere – the beat player, the Booth, mixing and
+  *Build it around my beat*. Your keyboard notes can
+  play over it (set BPM to your beat's tempo).
 - **Voice** – learn your voice (record samples with
   nothing playing out loud, with your lyrics, a
   practice script or your own text on screen to
@@ -102,6 +107,7 @@ your browser).
 ```
 app.py                  starts the app
 requirements.txt
+packages.txt            ffmpeg (reads MP3/M4A uploads)
 secrets_example.toml    which keys to add
 .streamlit/config.toml  dark theme
 bump/__init__.py
@@ -123,6 +129,8 @@ bump/ai_writer.py       blueprint + Claude
 bump/voice.py           ElevenLabs calls
 bump/songs.py           save/open song files
 bump/ui_beat.py         Beat tab
+bump/ui_upload.py       upload your own beat
+bump/decode.py          reads uploaded audio
 bump/ui_lyrics.py       Song tab: title, style, lyrics
 bump/lyrics_parse.py    splits lyrics into parts
 bump/ui_create.py       Song tab: create + my voice

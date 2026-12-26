@@ -19,13 +19,17 @@ PREVIEW_SR = 22050
 
 
 @st.cache_data(max_entries=8, show_spinner=False)
-def _one_bar_b64(beat, bpm):
-    """One bar of the beat, small, for looping in the
-    browser while you play."""
-    bar = int(round(16 * (60.0 / bpm / 4.0) * SR))
-    x = np.asarray(beat[:bar], dtype=np.float64)
+def _bar_b64(x):
     wav = to_wav(resample(x, SR, PREVIEW_SR), PREVIEW_SR)
     return base64.b64encode(wav).decode("ascii")
+
+
+def _one_bar_b64(beat, bpm):
+    """One bar of the beat, small, for looping in the
+    browser while you play. (Only that bar is hashed,
+    so long uploaded beats stay fast.)"""
+    bar = int(round(16 * (60.0 / bpm / 4.0) * SR))
+    return _bar_b64(np.asarray(beat[:bar], dtype=np.float64))
 
 
 def keyboard(notes, sound, bpm, rev=0, octave=3, key="kb"):

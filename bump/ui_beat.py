@@ -2,7 +2,7 @@
 import streamlit as st
 
 from . import sequencer as seq
-from . import ui_synth
+from . import ui_synth, ui_upload
 from .audio_io import to_wav
 from .presets import PRESETS
 
@@ -53,7 +53,8 @@ def _build(pattern, bpm, bars, swing, levels, note, decay,
 
 def render():
     _init()
-    st.subheader("Beat Grid")
+    st.subheader("Beat")
+    uploaded = ui_upload.render()
 
     st.selectbox("Preset", list(PRESETS), key="preset")
     st.button("Load preset", on_click=_load_selected)
@@ -99,6 +100,10 @@ def render():
     st.session_state["beat_args"] = args
     st.session_state["beat"] = beat
     st.session_state["beat_wav"] = wav
+    st.session_state["beat_is_upload"] = False
+    if uploaded is not None:
+        st.caption("Playing your uploaded beat.")
+        wav = ui_upload.apply(uploaded, args)
 
     st.audio(wav, format="audio/wav", loop=True)
     st.download_button("Download beat (WAV)", wav,
