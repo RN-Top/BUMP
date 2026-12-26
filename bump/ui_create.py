@@ -35,10 +35,23 @@ def _beat_file(beat):
     return to_wav(small, 22050), "beat.wav", "audio/wav"
 
 
+MIN_UPLOAD_S = 30    # ElevenLabs needs 10 s to 10 min
+MAX_UPLOAD_S = 590
+
+
+def _upload_ready(beat):
+    """Loops a short beat (whole loops) up to at least
+    30 s, and trims anything over ~10 minutes."""
+    n = len(beat)
+    if n < MIN_UPLOAD_S * SR:
+        beat = np.tile(beat, int(np.ceil(MIN_UPLOAD_S * SR / n)))
+    return beat[: MAX_UPLOAD_S * SR]
+
+
 def _beat_song_id(key):
     """Uploads your FULL beat once, remembers its id.
     Returns (song_id, beat length in ms)."""
-    beat = _beat_audio()
+    beat = _upload_ready(_beat_audio())
     tag = hashlib.md5(beat.tobytes()).hexdigest()
     if st.session_state.get("beat_up_tag") != tag:
         data, name, mime = _beat_file(beat)
